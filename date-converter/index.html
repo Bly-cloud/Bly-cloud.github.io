@@ -3,13 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10224a">
+<meta name="theme-color" content="#2F5D50">
 <meta name="robots" content="noindex">
 <meta name="description" content="حوّل بين التاريخ الهجري (أم القرى) والميلادي، مع تقويم شهري، وأسماء الأشهر بالعربي والإنجليزي، وحساب العمر والفرق بين تاريخين، والمناسبات.">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
 <title>محوّل التاريخ الهجري والميلادي</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap">
 <style>
 @font-face{font-family:'MajallaLocal';src:local('Sakkal Majalla'),local('SakkalMajalla'),local('Majalla');size-adjust:118%}
 /* Layout: navy header band with today's date in both calendars, tabs for six tools, one working card and its result below */
@@ -131,8 +130,10 @@ td.n{font-variant-numeric:tabular-nums}
 @media (max-width:520px){.cell{min-height:52px}.cell .p{font-size:19px}.cell .s{font-size:11px}.oc{grid-template-columns:minmax(0,1fr)}.oc .c{grid-row:auto;grid-column:1;justify-self:start}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
+<nav class="home-bar on-band" aria-label="العودة"><div><a class="home-link" href="../"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>أدواتي</a></div></nav>
 <header class="band pad">
   <div class="in">
     <div class="top">
@@ -397,10 +398,15 @@ function monthsOut(){
   return h;
 }
 function ymd(a,b,cal){
-  var A=cal==='h'?hOf(a):gOf(a),Z=cal==='h'?hOf(b):gOf(b),y=Z.y-A.y,m=Z.m-A.m,d=Z.d-A.d;
-  if(d<0){m--;var pm=Z.m-1,py=Z.y;if(pm<1){pm=12;py--;}d+=cal==='h'?hMonthLen(py,pm):gMonthLen(py,pm);}
-  if(m<0){y--;m+=12;}
-  return {y:y,m:m,d:d};
+  /* نعدّ الأشهر الكاملة أولاً، وإن لم يوجد اليوم نفسه في الشهر أُخذ آخر يوم فيه، ثم نعدّ الأيام الباقية */
+  var h=cal==='h',A=h?hOf(a):gOf(a),Z=h?hOf(b):gOf(b),n=(Z.y-A.y)*12+(Z.m-A.m);
+  function anchor(k){
+    var t=A.m-1+k,y=A.y+Math.floor(t/12),m=((t%12)+12)%12+1,d=Math.min(A.d,h?hMonthLen(y,m):gMonthLen(y,m));
+    return h?dnOfH(y,m,d):dnOfG(y,m,d);
+  }
+  var x=anchor(n);
+  if(x>b){n--;x=anchor(n);}
+  return {y:Math.floor(n/12),m:n%12,d:b-x};
 }
 function diffOut(){
   var ra=readP('da'),rb=readP('db');

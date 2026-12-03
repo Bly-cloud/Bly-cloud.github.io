@@ -3,13 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10224a">
+<meta name="theme-color" content="#2F5D50">
 <meta name="robots" content="noindex">
 <meta name="description" content="عجلة قرعة لاختيار فائز أو عدة فائزين، وتقسيم الأسماء إلى فرق، مع حفظ القوائم وسجل النتائج.">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
 <title>عجلة القرعة</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap">
 <style>
 @font-face{font-family:'MajallaLocal';src:local('Sakkal Majalla'),local('SakkalMajalla'),local('Majalla');size-adjust:118%}
 :root{
@@ -121,8 +120,11 @@ body.present .stage .tools{display:none}
 .toast.on{opacity:1;visibility:visible}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.wlist li{animation:none}}
 </style>
+<link rel="stylesheet" href="../theme.css">
+<style>.hub{background:radial-gradient(circle at 35% 28%,#4E7F70,#1F4238 68%)}body.present .stage{background:radial-gradient(circle at 50% 35%,#2F5D50,#0E1815 75%)}</style>
 </head>
 <body>
+<nav class="home-bar on-band" aria-label="العودة"><div><a class="home-link" href="../"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>أدواتي</a></div></nav>
 <header class="band pad">
   <div class="in top">
     <h1>
@@ -231,7 +233,7 @@ body.present .stage .tools{display:none}
 (function(){
 'use strict';
 var KEY='draw-wheel-state',DIG='٠١٢٣٤٥٦٧٨٩',MAX=500,MAXLEN=40;
-var COLORS=['#1f3a68','#c3ccdc','#2f6b78','#8d9ab3','#4b4f7d','#e0c68c','#34507f','#a9c2bb'];
+var COLORS=['#2F5D50','#D8C7A3','#41707F','#A9C5B4','#7A5F37','#E7D7A8','#4E6A49','#A8C6CF'];
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 
@@ -302,7 +304,7 @@ var cv=$('wheel'),box=$('box'),ctx=cv.getContext('2d');
 var rot=0,shown=[],spinning=false,lastSeg=-1,lastTick=0;
 function textOn(hex){
   var r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
-  return (r*299+g*587+b*114)/1000>140?'#0f1e3d':'#ffffff';
+  return (r*299+g*587+b*114)/1000>140?'#1E2E2A':'#ffffff';
 }
 function fit(s,w){
   if(ctx.measureText(s).width<=w)return s;
@@ -318,7 +320,7 @@ function draw(){
   var c=size/2,r=c-2,n=shown.length;
   ctx.clearRect(0,0,size,size);
   if(!n){
-    ctx.beginPath();ctx.arc(c,c,r,0,7);ctx.fillStyle='#8d9ab3';ctx.fill();
+    ctx.beginPath();ctx.arc(c,c,r,0,7);ctx.fillStyle='#A9C5B4';ctx.fill();
   }
   var a=2*Math.PI/(n||1);
   for(var i=0;i<n;i++){
@@ -333,13 +335,13 @@ function draw(){
       var fs=Math.max(9,Math.min(size/17,arc*(numbers?.7:.55)));
       ctx.save();ctx.translate(c,c);ctx.rotate(s+a/2);
       ctx.fillStyle=textOn(col);ctx.textBaseline='middle';ctx.textAlign='right';
-      ctx.font='700 '+fs+'px '+(numbers?'system-ui,sans-serif':"MajallaLocal,'Sakkal Majalla','Noto Naskh Arabic',serif");
+      ctx.font='700 '+fs+'px '+(numbers?'system-ui,sans-serif':"'Readex Tool',system-ui,sans-serif");
       ctx.direction=numbers?'ltr':'rtl';
       ctx.fillText(numbers?dz(i+1):fit(shown[i],r*.66),r-10,0);
       ctx.restore();
     }
   }
-  ctx.beginPath();ctx.arc(c,c,r-1,0,7);ctx.strokeStyle='#f4f6fa';ctx.lineWidth=4;ctx.stroke();
+  ctx.beginPath();ctx.arc(c,c,r-1,0,7);ctx.strokeStyle='#F6F3E9';ctx.lineWidth=4;ctx.stroke();
 }
 function segAt(deg){
   var n=shown.length;if(!n)return -1;
@@ -608,6 +610,7 @@ if(document.fonts){
   if(document.fonts.load)document.fonts.load("700 20px 'Noto Naskh Arabic'",'اسم').then(draw,function(){});
   if(document.fonts.ready)document.fonts.ready.then(draw);
 }
+if(document.fonts&&document.fonts.load)document.fonts.load("700 20px 'Readex Tool'","ابجد").then(function(){draw();});
 })();
 </script>
 </body>

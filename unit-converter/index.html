@@ -3,13 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10224a">
+<meta name="theme-color" content="#2F5D50">
 <meta name="robots" content="noindex">
 <meta name="description" content="حوّل بين وحدات الطول والوزن والسرعة والوقت والمساحة والحجم والحرارة والعملات، مع حاسبة البقشيش وحاسبة التمويل العقاري.">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
 <title>محوّل الوحدات</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap">
 <style>
 @font-face{font-family:'MajallaLocal';src:local('Sakkal Majalla'),local('SakkalMajalla'),local('Majalla');size-adjust:118%}
 /* Layout: navy header band, a searchable list of categories, then one converter card with the value in every unit below it */
@@ -126,8 +125,10 @@ main{padding-top:22px}
 @media (max-width:520px){.pair{grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);gap:8px}.sel{font-size:17px;padding:6px 8px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
+<nav class="home-bar on-band" aria-label="العودة"><div><a class="home-link" href="../"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>أدواتي</a></div></nav>
 <header class="band pad">
   <div class="in">
     <div class="top">
@@ -146,7 +147,7 @@ main{padding-top:22px}
       </div>
     </div>
     <div class="search" id="searchBox">
-      <input id="q" type="search" autocomplete="off" placeholder="ابحث عن فئة أو وحدة، مثل: ميل أو kg" aria-label="بحث">
+      <input id="q" type="search" autocomplete="off" placeholder="ابحث: متر أو kg" aria-label="بحث">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b6c1d8" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
     </div>
   </div>
@@ -309,7 +310,7 @@ function extraRows(c,v,from){
     out.push(['قدم وبوصة','Feet and inches',(neg?'−':'')+fmt(ft,0)+' ft '+fmt(inch,2)+' in']);}
   if(c.extra==='lboz'){base=v*unit(c,from)[4];var tlb=Math.abs(base)/0.45359237,lb=Math.floor(tlb),oz=(tlb-lb)*16;if(oz>15.99995){lb++;oz=0;}
     out.push(['رطل وأونصة','Pounds and ounces',(base<0?'−':'')+fmt(lb,0)+' lb '+fmt(oz,2)+' oz']);}
-  if(c.extra==='dhms'){base=Math.abs(v*unit(c,from)[4]);var d=Math.floor(base/86400),h=Math.floor(base%86400/3600),mi=Math.floor(base%3600/60),se=base%60;
+  if(c.extra==='dhms'){base=Math.round(Math.abs(v*unit(c,from)[4])*100)/100;var d=Math.floor(base/86400),h=Math.floor(base%86400/3600),mi=Math.floor(base%3600/60),se=Math.round(base%60*100)/100;
     out.push(['أيام وساعات ودقائق وثوانٍ','Days, hours, minutes, seconds',fmt(d,0)+' d '+fmt(h,0)+' h '+fmt(mi,0)+' min '+fmt(se,2)+' s']);}
   return out;
 }
