@@ -126,6 +126,7 @@ main{padding-top:22px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="../theme.css">
+<style>.pin{font-size:13px;font-weight:400;background:var(--accent-t);border-radius:999px;padding:1px 10px;vertical-align:middle}</style>
 </head>
 <body>
 <nav class="home-bar on-band" aria-label="العودة"><div><a class="home-link" href="../"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>أدواتي</a></div></nav>
@@ -133,10 +134,7 @@ main{padding-top:22px}
   <div class="in">
     <div class="top">
       <h1 class="brand">
-        <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true">
-          <rect x="1" y="1" width="46" height="46" rx="13" fill="#f4f6fa" fill-opacity=".14" stroke="#f4f6fa" stroke-opacity=".35"/>
-          <path d="M13 18h20l-5-5M35 30H15l5 5" fill="none" stroke="#f4f6fa" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <span class="blob c2" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="16" width="40" height="17" rx="4" transform="rotate(-35 24 24.500)"/><path d="M14 27l4 5M20 23l2.500 3.500M25 19l4 5M31 15l2.500 3.500"/></svg></span>
         <span>محوّل الوحدات</span>
       </h1>
       <div class="tools">
@@ -217,13 +215,14 @@ var POPULAR=['USD','SAR','EUR','GBP','AED','KWD','QAR','BHD','OMR','EGP','JOD','
 var PEGGED={USD:1,SAR:3.75,AED:3.6725,QAR:3.64,BHD:0.376,OMR:0.3845,JOD:0.709};
 
 /* ---------- state ---------- */
-var S={digits:'en',prec:4,view:'home',c:{},tip:{a:'250',p:'15',n:'1'},mort:{price:'1000000',down:'10',rate:'5',years:'25',m:'amort'}};
+var S={fav:[],digits:'en',prec:4,view:'home',c:{},tip:{a:'250',p:'15',n:'1'},mort:{price:'1000000',down:'10',rate:'5',years:'25',m:'amort'}};
 var R={rates:null,time:'',src:''},Q='',LAST='',showAllCur=false;
 function load(){
   try{
     var o=JSON.parse(localStorage.getItem(KEY)||'null');
     if(o){
       if(o.digits==='ar'||o.digits==='en')S.digits=o.digits;
+      if(Array.isArray(o.fav))S.fav=o.fav.filter(function(x){return typeof x==='string';});
       if([2,4,6,8].indexOf(o.prec)>=0)S.prec=o.prec;
       if(o.c&&typeof o.c==='object')S.c=o.c;
       if(o.tip&&typeof o.tip==='object')S.tip=Object.assign(S.tip,o.tip);
@@ -233,7 +232,7 @@ function load(){
     if(r&&r.rates&&typeof r.rates==='object'){R.rates=r.rates;R.time=r.time||'';R.at=r.at||0;R.src='cache';}
   }catch(e){}
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify({digits:S.digits,prec:S.prec,c:S.c,tip:S.tip,mort:S.mort}));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({fav:S.fav,digits:S.digits,prec:S.prec,c:S.c,tip:S.tip,mort:S.mort}));}catch(e){}}
 
 /* ---------- numbers ---------- */
 function dz(s){s=String(s);return S.digits==='ar'?s.replace(/\d/g,function(d){return DIG[+d];}):s;}
@@ -331,12 +330,13 @@ function homeHTML(){
     if(c.kind==='cur')hay=hay.concat(Object.keys(CUR_AR).map(function(k){return k+' '+CUR_AR[k];}));
     return norm(hay.join(' ')).indexOf(q)>=0;
   });
+  list=list.slice().sort(function(a,b){return (S.fav.indexOf(b.id)>=0)-(S.fav.indexOf(a.id)>=0);});
   if(!list.length)return '<div class="empty">لا توجد نتيجة لبحثك. جرّب اسم وحدة آخر، مثل: متر أو رطل أو دولار.</div>';
   return '<div class="cats">'+list.map(function(c){
-    return '<button class="cat" type="button" data-cat="'+c.id+'">'+icon(c)+'<span class="cn">'+c.ar+'</span><span class="ce">'+c.en+'</span><span class="cu">'+esc(preview(c))+'</span></button>';
+    return '<button class="cat" type="button" data-cat="'+c.id+'">'+icon(c)+'<span class="cn">'+c.ar+(S.fav.indexOf(c.id)>=0?' <small class="pin">مثبتة</small>':'')+'</span><span class="ce">'+c.en+'</span><span class="cu">'+esc(preview(c))+'</span></button>';
   }).join('')+'</div>';
 }
-function headHTML(c){return '<button class="back" type="button" data-act="home">→ كل الفئات</button><div class="card"><div class="head">'+icon(c)+'<div><h1>'+c.ar+'</h1><small>'+c.en+'</small></div></div></div>';}
+function headHTML(c){var on=S.fav.indexOf(c.id)>=0;return '<button class="back" type="button" data-act="home">→ كل الفئات</button> <button class="back" type="button" data-act="fav" aria-pressed="'+on+'">'+(on?'إلغاء التثبيت':'تثبيت في الأعلى')+'</button><div class="card"><div class="head">'+icon(c)+'<div><h1>'+c.ar+'</h1><small>'+c.en+'</small></div></div></div>';}
 function optList(c,sel){return units(c).map(function(u){return '<option value="'+u[0]+'"'+(u[0]===sel?' selected':'')+'>'+esc(u[1])+' ('+esc(u[3])+')</option>';}).join('');}
 function convHTML(c){
   var st=cs(c);
@@ -456,6 +456,7 @@ $('view').addEventListener('click',function(e){
   if(b.dataset.to&&c){cs(c).to=b.dataset.to;$('to').value=b.dataset.to;save();convUpdate(c);toast('صارت الوحدة الهدف: '+unit(c,b.dataset.to)[1]);return;}
   if(b.dataset.chip){var k=b.dataset.chip,inp=$(k);inp.value=b.dataset.v;onIn({target:inp});return;}
   if(a==='home'){S.view='home';render();var btn=document.querySelector('[data-cat="'+c.id+'"]');if(btn)btn.focus();}
+  else if(a==='fav'){var i=S.fav.indexOf(c.id);if(i<0)S.fav.push(c.id);else S.fav.splice(i,1);save();render();}
   else if(a==='swap'){var st=cs(c),x=st.from;st.from=st.to;st.to=x;$('from').value=st.from;$('to').value=st.to;save();convUpdate(c);}
   else if(a==='copy')copyText(LAST);
   else if(a==='rates')fetchRates(true);
@@ -467,5 +468,6 @@ $('view').addEventListener('click',function(e){
 load();render();
 })();
 </script>
+<script src="../app.js" defer></script>
 </body>
 </html>

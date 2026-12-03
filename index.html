@@ -37,7 +37,8 @@ header p{margin:4px 0 0;font-size:18px}
 .ttl{display:block;font-size:20px;font-weight:600;line-height:1.5}
 .dsc{display:block;font-size:15px;color:var(--muted)}
 .empty{position:relative;background:var(--plate);padding:22px;border-radius:40px 12px 40px 12px}
-footer{padding-block:32px 40px;text-align:center}
+footer{padding-block:32px 40px;text-align:center;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+footer p{flex:1 1 100%;margin:0;color:var(--muted)}
 button{font:400 16px 'Readex Pro',system-ui,sans-serif;color:var(--green);background:transparent;border:2px solid var(--water);border-radius:999px;min-height:44px;padding:6px 22px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -51,7 +52,13 @@ button{font:400 16px 'Readex Pro',system-ui,sans-serif;color:var(--green);backgr
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <nav class="trail" id="grid" aria-label="أدواتي"></nav>
 </main>
-<footer><button id="btnRef" type="button">تحديث القائمة</button></footer>
+<footer>
+  <button id="btnRef" type="button">تحديث القائمة</button>
+  <button id="btnExport" type="button">حفظ نسخة من بياناتي</button>
+  <button id="btnImport" type="button">استعادة نسخة</button>
+  <input id="fileImport" type="file" accept="application/json,.json" hidden>
+  <p id="bkMsg" role="status"></p>
+</footer>
 <script>
 (function(){
 'use strict';
@@ -125,5 +132,33 @@ $('btnRef').addEventListener('click',function(){load(true);});
 load(false);
 })();
 </script>
+<script>
+(function(){
+'use strict';
+var KEYS=['date-converter-settings','date-converter-events','draw-wheel-state','math-puzzles-settings','percentage-calculator-settings','prayer-times-settings','prayer-times-alert','timers-settings','unit-converter-settings','word-builder-settings','word-builder-custom'];
+function $(id){return document.getElementById(id);}
+function say(t){$('bkMsg').textContent=t;}
+$('btnExport').addEventListener('click',function(){
+  var d={};
+  try{KEYS.forEach(function(k){var v=localStorage.getItem(k);if(v!==null)d[k]=v;});}catch(e){}
+  if(!Object.keys(d).length){say('لا توجد بيانات محفوظة على هذا الجهاز بعد.');return;}
+  var u=URL.createObjectURL(new Blob([JSON.stringify({app:'adawati',data:d})],{type:'application/json'})),a=document.createElement('a');
+  a.href=u;a.download='adawati-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);
+  say('جُهّزت النسخة. احتفظ بالملف في مكان آمن.');
+});
+$('btnImport').addEventListener('click',function(){$('fileImport').click();});
+$('fileImport').addEventListener('change',function(){
+  var f=this.files[0];this.value='';if(!f)return;
+  f.text().then(function(t){
+    var o=JSON.parse(t);if(!o||o.app!=='adawati'||!o.data)throw new Error();
+    var ks=KEYS.filter(function(k){return typeof o.data[k]==='string';});if(!ks.length)throw new Error();
+    if(!confirm('ستحل بيانات الملف محل البيانات الحالية لهذه الأدوات. هل تريد المتابعة؟'))return;
+    ks.forEach(function(k){localStorage.setItem(k,o.data[k]);});
+    say('استُعيدت البيانات.');
+  }).catch(function(){say('هذا الملف ليس نسخة صالحة من أدواتي.');});
+});
+})();
+</script>
+<script src="app.js" defer></script>
 </body>
 </html>

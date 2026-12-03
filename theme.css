@@ -28,5 +28,29 @@ input[type=range]{min-height:44px}
 .tabs{flex-wrap:wrap;overflow:visible}
 body.present .home-bar{display:none}
 @media print{.home-bar{display:none!important}}
-.chip[aria-pressed=true]{color:#1E2E2A}
+.band .chip[aria-pressed=true]{color:var(--sel-fg)}
 .chip select option{color:#1E2E2A}
+
+/* الشكل الجديد */
+:root{--band-a:var(--paper,var(--bg));--band-b:var(--paper,var(--bg));--band-ink:var(--ink);--band-muted:var(--muted)}
+:root:root{--band-a:var(--bg);--band-b:var(--bg);--band-ink:var(--ink);--band-muted:var(--muted)}
+.band{background:var(--bg);color:var(--ink)}
+.home-link{color:var(--accent,var(--mix-x))}
+.blob{width:72px;height:72px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:#F6F3E9;border-radius:50%/60% 60% 40% 40%;border:5px solid var(--card)}
+.blob svg{width:38px;height:38px}
+.c0{background-color:#2F5D50}.blob.c1{background:#41707F}.blob.c2{background:#7A5F37}.blob.c3{background:#4E6A49}.blob.c0{background:#2F5D50}
+.band h1,.top h1,.top .brand{color:var(--accent,var(--mix-x));display:flex;align-items:center;gap:14px}
+.band .chip,.band .chip:hover{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.band .chip[aria-pressed=true]{background:var(--sel-bg);color:var(--sel-fg);border-color:var(--sel-bg)}
+.band .chip:focus-visible,.band .chip select:focus-visible{outline-color:var(--focus)}
+.band .tp{background:var(--sel-bg);color:var(--sel-fg);border:0;border-radius:32px 10px 32px 10px;padding:10px 20px}
+.band .tp *{color:inherit}
+.band .search input,.band .search input:focus{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:999px}
+.band .search input:focus{border-color:var(--focus)}
+.band .search svg{color:var(--muted);stroke:var(--muted)}
+.band .search input::placeholder{color:var(--muted)}
+main .card,main .panel,details.set{border-radius:36px 12px 36px 12px;border-color:transparent}
+.cat{border-radius:32px 10px 32px 10px;border-color:transparent}
+.cat .ic{border-radius:50%/60% 60% 40% 40%}
+main .btn,.tab{border-radius:999px}
+.cal .cell,button.cell{border-radius:50% 50% 42% 42%/55% 55% 40% 40%}

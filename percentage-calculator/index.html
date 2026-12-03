@@ -137,12 +137,7 @@ input[type=range]{width:100%;accent-color:var(--sel-bg);height:32px;margin:0}
 <header class="band pad">
   <div class="in top">
     <h1 class="brand">
-      <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true">
-        <rect x="1" y="1" width="46" height="46" rx="13" fill="#f4f6fa" fill-opacity=".14" stroke="#f4f6fa" stroke-opacity=".35"/>
-        <circle cx="16" cy="17" r="5.5" fill="none" stroke="#f4f6fa" stroke-width="3.4"/>
-        <circle cx="32" cy="31" r="5.5" fill="none" stroke="#f4f6fa" stroke-width="3.4"/>
-        <path d="M33 13L15 35" stroke="#f4f6fa" stroke-width="3.6" stroke-linecap="round"/>
-      </svg>
+      <span class="blob c3" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M36 10L12 38"/><circle cx="14" cy="15" r="6.500"/><circle cx="34" cy="33" r="6.500"/></svg></span>
       <span>حاسبة النسبة المئوية</span>
     </h1>
     <div class="tools">
@@ -441,7 +436,7 @@ function renderResult(){
 function renderHist(){
   var h='<h2><span>السجل</span>'+(S.hist.length?'<button class="btn sm" type="button" data-a="clear">مسح السجل</button>':'')+'</h2>';
   if(!S.hist.length)h+='<p class="none">اضغط «حفظ في السجل» لتحتفظ بالنتائج المهمة هنا.</p>';
-  else h+='<ul>'+S.hist.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul>';
+  else h+='<ul>'+S.hist.map(function(t,i){return '<li><span>'+t+'</span> <button class="btn sm" type="button" data-a="del" data-i="'+i+'" aria-label="حذف هذه النتيجة">حذف</button></li>';}).join('')+'</ul>';
   $('hist').innerHTML=h;
 }
 function mark(inp,str,n){if(!inp)return;var wrong=isNaN(n)&&String(str).trim()!=='';inp.classList.toggle('bad',wrong);inp.setAttribute('aria-invalid',String(wrong));}
@@ -517,7 +512,8 @@ $('result').addEventListener('click',function(e){
   }
 });
 $('hist').addEventListener('click',function(e){
-  var b=e.target.closest('button');if(!b||b.dataset.a!=='clear')return;
+  var b=e.target.closest('button');if(b&&b.dataset.a==='del'){S.hist.splice(+b.dataset.i,1);save();renderHist();return;}
+  if(!b||b.dataset.a!=='clear')return;
   S.hist=[];save();renderHist();
 });
 $('btnDig').addEventListener('click',function(){S.digits=S.digits==='ar'?'en':'ar';save();rerender();});
@@ -527,5 +523,6 @@ $('btnExp').addEventListener('click',function(){S.explain=!S.explain;save();rend
 load();rerender();
 })();
 </script>
+<script src="../app.js" defer></script>
 </body>
 </html>

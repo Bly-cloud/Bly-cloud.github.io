@@ -131,6 +131,7 @@ td.n{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="../theme.css">
+<style>.cell[data-ev]{box-shadow:inset 0 0 0 3px var(--gold)}.evl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.evl li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--soft);border-radius:20px 8px 20px 8px;padding:8px 14px}.evl li>span{flex:1 1 140px;overflow-wrap:anywhere}.evadd{display:flex;gap:8px}.evadd .evin{flex:1;min-width:0;font-size:17px;text-align:start;direction:rtl}</style>
 </head>
 <body>
 <nav class="home-bar on-band" aria-label="العودة"><div><a class="home-link" href="../"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>أدواتي</a></div></nav>
@@ -138,11 +139,7 @@ td.n{font-variant-numeric:tabular-nums}
   <div class="in">
     <div class="top">
       <h1 class="brand">
-        <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true">
-          <rect x="1" y="1" width="46" height="46" rx="13" fill="#f4f6fa" fill-opacity=".14" stroke="#f4f6fa" stroke-opacity=".35"/>
-          <path d="M28 11a13 13 0 1 0 9 22 11 11 0 1 1-9-22z" fill="#f4f6fa"/>
-          <path d="M34 13l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z" fill="#f2c46d"/>
-        </svg>
+        <span class="blob c0" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="10" width="36" height="32" rx="7"/><path d="M6 19h36M15 5v9M33 5v9"/><path d="M28 24a7.500 7.500 0 1 0 4 12a9 9 0 0 1-4-12z"/></svg></span>
         <span>محوّل التاريخ</span>
       </h1>
       <div class="tools">
@@ -369,15 +366,40 @@ function calOut(){
   for(i=0;i<wd(first);i++)c+='<div class="blank"></div>';
   for(i=0;i<len;i++){
     var dn=first+i,ox=h?gOf(dn):hOf(dn),sec=dz(ox.d)+(ox.d===1?' '+nm[ox.m-1]:'');
-    c+='<button type="button" class="cell'+(dn===t?' now':'')+(wd(dn)===5?' fri':'')+'" data-act="cell" data-dn="'+dn+'" aria-pressed="'+(dn===S.cal.sel)+'" aria-label="'+hTxt(dn)+'، '+gTxt(dn)+'"><span class="p">'+dz(i+1)+'</span><span class="s">'+sec+'</span></button>';
+    c+='<button type="button" class="cell'+(dn===t?' now':'')+(wd(dn)===5?' fri':'')+'" data-act="cell" data-dn="'+dn+'" aria-pressed="'+(dn===S.cal.sel)+'" aria-label="'+hTxt(dn)+'، '+gTxt(dn)+(EV[iso(dn)]?'، فيه موعد':'')+'"'+(EV[iso(dn)]?' data-ev="1"':'')+'><span class="p">'+dz(i+1)+'</span><span class="s">'+sec+'</span></button>';
   }
   c+='</div>'+adjNote()+'</section>';
   if(S.cal.sel!=null){
     var sd=S.cal.sel;LAST=hTxt(sd)+'\n'+gTxt(sd);
     c+='<section class="card res"><span class="flbl">اليوم المختار</span><div class="big">'+hTxt(sd)+'</div><div class="big" style="color:var(--ink)">'+gTxt(sd)+'</div><div class="en">'+hEn(sd)+' | '+gEn(sd)+'</div><div class="btns"><button class="btn pri" type="button" data-act="copy">نسخ</button></div></section>';
   }
+  c+=eventsHTML();
   return c;
 }
+var EKEY='date-converter-events',EV={};
+function loadEV(){
+  EV={};
+  try{var o=JSON.parse(localStorage.getItem(EKEY)||'{}');Object.keys(o).forEach(function(k){if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&Array.isArray(o[k])){var l=o[k].filter(function(x){return typeof x==='string';});if(l.length)EV[k]=l;}});}catch(e){}
+}
+function saveEV(){try{localStorage.setItem(EKEY,JSON.stringify(EV));}catch(e){}}
+function dnIso(k){var p=k.split('-');return dnOfG(+p[0],+p[1],+p[2]);}
+function eventsHTML(){
+  var h='<section class="card"><h2>مواعيدي</h2>',sd=S.cal.sel;
+  if(sd!=null){
+    var k=iso(sd),l=EV[k]||[];
+    h+='<p class="small">'+gTxt(sd)+'</p><ul class="evl">'+l.map(function(x,i){return '<li><span>'+esc(x)+'</span><button class="btn" type="button" data-act="evics" data-k="'+k+'" data-i="'+i+'">إلى تقويم الجوال</button><button class="btn" type="button" data-act="evdel" data-k="'+k+'" data-i="'+i+'">حذف</button></li>';}).join('')+'</ul>'+
+      '<div class="evadd"><input class="num evin" id="evIn" type="text" maxlength="80" placeholder="موعد أو تذكير" aria-label="موعد جديد"><button class="btn" type="button" data-act="evadd">إضافة</button></div>';
+  }else h+='<p class="small">اختر يوماً من التقويم لإضافة موعد.</p>';
+  var now=today(),up=Object.keys(EV).sort().filter(function(k){return dnIso(k)>=now;}).slice(0,5);
+  if(up.length)h+='<h2>القادمة</h2><ul class="evl">'+up.map(function(k){var d=dnIso(k);return '<li><span>'+esc(EV[k].join('، '))+'</span><small>'+gShort(d)+'، '+rel(d-now)+'</small></li>';}).join('')+'</ul>';
+  return h+'<p class="small">تُحفظ المواعيد في هذا الجهاز. للتذكير في وقته أضف الموعد إلى تقويم الجوال.</p></section>';
+}
+function icsText(k,title){
+  var d=dnIso(k),n=gOf(d+1),esc2=String(title).replace(/\\/g,'\\\\').replace(/([,;])/g,'\\$1').replace(/\r?\n/g,' ');
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//adawati//AR','BEGIN:VEVENT','UID:'+Date.now()+'-'+k+'@adawati','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),
+    'DTSTART;VALUE=DATE:'+k.replace(/-/g,''),'DTEND;VALUE=DATE:'+n.y+p2(n.m)+p2(n.d),'SUMMARY:'+esc2,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc2,'TRIGGER:PT9H','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+}
+function evAdd(){var i=$('evIn'),v=i&&i.value.trim();if(!v||S.cal.sel==null)return;var k=iso(S.cal.sel);(EV[k]=EV[k]||[]).push(v);saveEV();compute();$('evIn').focus();}
 function monthsOut(){
   var hy=parseInt(normDigits(S.mo.hy),10),gy=parseInt(normDigits(S.mo.gy),10),h='',i;
   if(isNaN(hy)||hy<HY[0]||hy>HY[1])h+=errBox('السنة الهجرية يجب أن تكون من '+dz(HY[0])+' إلى '+dz(HY[1])+'.');
@@ -518,7 +540,17 @@ load();
 })();
 renderChrome();renderTabs();renderTab();
 if(!UQ){var n=document.createElement('p');n.className='note';n.textContent='متصفحك لا يدعم تقويم أم القرى، فاستُخدم التقويم الهجري الحسابي، وقد يختلف يوماً.';$('panel').parentNode.insertBefore(n,$('panel'));}
+loadEV();compute();
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-act^="ev"]');if(!b)return;
+  var a=b.dataset.act,k=b.dataset.k,i=+b.dataset.i;
+  if(a==='evadd')evAdd();
+  else if(a==='evdel'&&EV[k]){EV[k].splice(i,1);if(!EV[k].length)delete EV[k];saveEV();compute();}
+  else if(a==='evics'&&EV[k]){var u=URL.createObjectURL(new Blob([icsText(k,EV[k][i])],{type:'text/calendar'})),l=document.createElement('a');l.href=u;l.download='event-'+k+'.ics';document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);}
+});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='evIn')evAdd();});
 })();
 </script>
+<script src="../app.js" defer></script>
 </body>
 </html>

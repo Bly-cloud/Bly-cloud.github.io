@@ -122,18 +122,14 @@ body.present .stage .tools{display:none}
 </style>
 <link rel="stylesheet" href="../theme.css">
 <style>.hub{background:radial-gradient(circle at 35% 28%,#4E7F70,#1F4238 68%)}body.present .stage{background:radial-gradient(circle at 50% 35%,#2F5D50,#0E1815 75%)}</style>
+<style>.addrow{display:flex;gap:8px}.addrow .txt{flex:1;min-width:0}.modes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.modes .lbl{flex:1 1 100%}.modes .pill[aria-pressed=true]{background:var(--sel-bg);color:var(--sel-fg);border-color:var(--sel-bg)}.pill.name{background:var(--accent-t)}</style>
 </head>
 <body>
 <nav class="home-bar on-band" aria-label="العودة"><div><a class="home-link" href="../"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>أدواتي</a></div></nav>
 <header class="band pad">
   <div class="in top">
     <h1>
-      <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true">
-        <rect x="1" y="1" width="46" height="46" rx="13" fill="#f4f6fa" fill-opacity=".14" stroke="#f4f6fa" stroke-opacity=".35"/>
-        <circle cx="24" cy="26" r="14" fill="none" stroke="#f4f6fa" stroke-width="3"/>
-        <path d="M24 12v28M11.900 19l24.200 14M11.900 33l24.200-14" stroke="#f4f6fa" stroke-width="2"/>
-        <path d="M19 6h10l-5 10z" fill="#f2c46d"/>
-      </svg>
+      <span class="blob c1" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="27" r="17"/><path d="M24 10v34M7 27h34M12 15l24 24M36 15L12 39"/><path d="M19 4h10l-5 9z" fill="currentColor"/></svg></span>
       <span>عجلة القرعة</span>
     </h1>
     <div class="chips">
@@ -146,6 +142,8 @@ body.present .stage .tools{display:none}
 <main class="pad"><div class="in layout">
   <div class="col">
     <section class="card" aria-label="العجلة">
+      <div class="modes" role="group" aria-label="من تقع عليه القرعة"><span class="lbl">من تقع عليه القرعة</span><button type="button" class="pill" data-mode="win">فائز</button><button type="button" class="pill" data-mode="drop">مستبعد</button><button type="button" class="pill" data-mode="turn">صاحب الدور</button></div>
+      <p class="small" id="modeHint"></p>
       <div class="stage" id="stage">
         <button class="chip exit" id="btnExit" type="button">إنهاء العرض</button>
         <div class="wheelbox" id="box">
@@ -156,7 +154,7 @@ body.present .stage .tools{display:none}
         <div class="now" id="now" aria-hidden="true"></div>
         <p class="small tools" id="hint"></p>
         <div class="step tools">
-          <span class="lbl">عدد الفائزين</span>
+          <span class="lbl">عدد الأسماء في كل سحبة</span>
           <button type="button" id="wMinus" aria-label="إنقاص عدد الفائزين">&minus;</button>
           <output id="wCount"></output>
           <button type="button" id="wPlus" aria-label="زيادة عدد الفائزين">+</button>
@@ -182,7 +180,10 @@ body.present .stage .tools{display:none}
     <div class="col" id="paneNames">
       <section class="card">
         <div class="head"><h2>الأسماء</h2><span class="small" id="count"></span></div>
-        <textarea id="names" aria-label="الأسماء، اسم في كل سطر" placeholder="اكتب اسماً في كل سطر، أو الصق قائمة كاملة" spellcheck="false"></textarea>
+        <div class="addrow"><input class="txt" id="nameIn" type="text" autocomplete="off" aria-label="اسم مشارك أو عدة أسماء" placeholder="اسم، أو عدة أسماء"><button class="btn pri" type="button" id="nameAdd">إضافة</button></div>
+        <div class="chips" id="nameChips"></div>
+        <p class="small">افصل بين الأسماء بفاصلة، واضغط على الاسم لحذفه.</p>
+        <textarea hidden id="names" aria-label="الأسماء، اسم في كل سطر" placeholder="اكتب اسماً في كل سطر، أو الصق قائمة كاملة" spellcheck="false"></textarea>
         <div class="warnbox" id="dup" hidden><span id="dupTxt"></span><button class="btn" type="button" id="dedupe">حذف المكرر</button></div>
         <div id="outBox" hidden>
           <p class="small">المستبعدون من السحب (اضغط الاسم لإرجاعه):</p>
@@ -208,7 +209,7 @@ body.present .stage .tools{display:none}
           <output id="tCount"></output>
           <button type="button" id="tPlus" aria-label="زيادة عدد الفرق">+</button>
         </div>
-        <div class="btns"><button class="btn pri" type="button" id="tMake">قسّم الآن</button><button class="btn" type="button" id="tCopy">نسخ الفرق</button></div>
+        <div class="btns"><button class="btn pri" type="button" id="tMake">قسّم الآن</button><button class="btn" type="button" id="tCopy">نسخ الفرق</button><button class="btn warn" type="button" id="tClear">مسح التقسيم</button></div>
         <p class="small" id="tHint"></p>
         <div class="teams" id="teams"></div>
       </section>
@@ -221,6 +222,7 @@ body.present .stage .tools{display:none}
     <h2 id="mTitle"></h2>
     <div class="winner" id="mOne"></div>
     <ol class="wlist" id="mMany"></ol>
+    <p class="small" id="mNote"></p>
     <div class="btns">
       <button class="btn pri" type="button" id="mRemove"></button>
       <button class="btn" type="button" id="mKeep"></button>
@@ -238,7 +240,7 @@ function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 
 /* ---------- state ---------- */
-var S={text:'',out:[],winners:1,teams:2,lists:[],history:[],digits:'en',sound:true,tab:'names',lastTeams:null};
+var S={mode:'win',text:'',out:[],winners:1,teams:2,lists:[],history:[],digits:'en',sound:true,tab:'names',lastTeams:null};
 function load(){
   try{
     var o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;
@@ -251,6 +253,7 @@ function load(){
     if(o.digits==='ar'||o.digits==='en')S.digits=o.digits;
     if(typeof o.sound==='boolean')S.sound=o.sound;
     if(o.tab==='teams')S.tab='teams';
+    if(o.mode==='drop'||o.mode==='turn')S.mode=o.mode;
     if(Array.isArray(o.lastTeams)&&o.lastTeams.every(Array.isArray))S.lastTeams=o.lastTeams;
   }catch(e){}
 }
@@ -377,6 +380,7 @@ function spin(dir){
   if(!shown.length){toast(allNames().length?'استُبعد جميع الأسماء':'أضف الأسماء أولاً');return;}
   unlock();
   var n=shown.length,k=Math.min(S.winners,n);
+  if(S.mode==='drop'){if(n<2){toast('بقي مشارك واحد. اضغط «إرجاع الكل» لجولة جديدة');return;}k=Math.min(S.winners,n-1);}
   /* تُحدد النتيجة أولاً بالمولّد العشوائي، ثم تتحرك العجلة إليها */
   var idx=shuffled(shown.map(function(_,i){return i;})).slice(0,k);
   var seg=360/n,off=.15+rnd(7001)/10000;
@@ -400,23 +404,27 @@ function done(names){
   setBusy(false);
   rot=((rot%360)+360)%360;setRot(rot);
   $('now').textContent=names[0];
-  S.history.unshift({n:names,t:Date.now()});S.history=S.history.slice(0,100);save();
+  S.history.unshift({n:names,t:Date.now(),m:S.mode});S.history=S.history.slice(0,100);save();
   renderHistory();
   pending=names;
   var one=names.length===1;
-  $('mTitle').textContent=one?'الفائز':'الفائزون بالترتيب';
+  $('mTitle').textContent=MODE[S.mode][one?'one':'many'];
   $('mOne').hidden=!one;$('mMany').hidden=one;
   $('mOne').textContent=one?names[0]:'';
   $('mMany').innerHTML=one?'':names.map(function(n,i){return '<li style="animation-delay:'+Math.min(i*.25,3)+'s"><b>'+dz(i+1)+'</b><span>'+esc(n)+'</span></li>';}).join('');
-  $('mRemove').textContent=one?'استبعاده من العجلة':'استبعادهم من العجلة';
-  $('mKeep').textContent=one?'إبقاؤه':'إبقاؤهم';
-  $('modal').hidden=false;$('mKeep').focus({preventScroll:true});
+  var auto=S.mode!=='win';
+  $('mRemove').textContent=auto?'متابعة':one?'استبعاده من العجلة':'استبعادهم من العجلة';
+  $('mKeep').textContent=auto?'تراجع عن السحبة':one?'إبقاؤه':'إبقاؤهم';
+  var rest=split().active.slice();names.forEach(function(n){var i=rest.indexOf(n);if(i>=0)rest.splice(i,1);});
+  $('mNote').textContent=S.mode==='drop'&&rest.length===1?'الفائز: '+rest[0]:S.mode==='turn'&&!rest.length?'أخذ الجميع دورهم، وتبدأ جولة جديدة.':'';
+  $('modal').hidden=false;$(S.mode==='win'?'mKeep':'mRemove').focus({preventScroll:true});
   fanfare();
 }
 function closeModal(remove){
-  if(remove&&pending){
-    S.out=S.out.concat(pending);save();
-    renderNames();
+  if(pending){
+    if(S.mode!=='win'&&!remove){S.history.shift();$('now').textContent='';}
+    else if(remove){S.out=S.out.concat(pending);if(S.mode==='turn'&&!split().active.length)S.out=[];}
+    save();renderNames();renderHistory();
   }
   pending=null;$('modal').hidden=true;
 }
@@ -460,7 +468,21 @@ function renderNames(){
   $('outList').innerHTML=sp.out.map(function(n,i){return '<button class="pill" type="button" data-i="'+i+'">'+esc(n)+'</button>';}).join('');
   $('restore').hidden=!sp.out.length;
   $('clearNames').hidden=!S.text;
-  refreshWheel();renderSteps();
+  $('nameChips').innerHTML=all.map(function(n,i){return '<button class="pill name" type="button" data-n="'+i+'" aria-label="حذف '+esc(n)+'">'+esc(n)+' <span aria-hidden="true">×</span></button>';}).join('');
+  renderMode();refreshWheel();renderSteps();renderTeams();
+}
+var MODE={win:{one:'الفائز',many:'الفائزون بالترتيب',hint:'يفوز من تقع عليه القرعة، ولك أن تستبعده من السحب التالي أو تبقيه.',tag:''},
+  drop:{one:'خرج من المنافسة',many:'خرجوا من المنافسة',hint:'يخرج من تقع عليه القرعة، ويبقى الأخير فائزاً.',tag:'خرج: '},
+  turn:{one:'الدور على',many:'الأدوار بالترتيب',hint:'يأخذ كل مشارك دوره مرة واحدة قبل أن يتكرر.',tag:'الدور: '}};
+function renderMode(){
+  Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.mode===S.mode));});
+  $('modeHint').textContent=MODE[S.mode].hint;
+}
+function setNames(list){S.text=list.join('\n');$('names').value=S.text;renderNames();save();}
+function addNames(v){
+  var n=String(v).split(/[\n،,؛;]+/).map(function(x){return x.trim();}).filter(Boolean);
+  if(!n.length||spinning)return;
+  setNames(allNames().concat(n).slice(0,MAX));$('nameIn').value='';
 }
 function renderSteps(){
   var n=split().active.length;
@@ -479,7 +501,7 @@ function renderHistory(){
   $('hCopy').hidden=$('hClear').hidden=!h.length;
   $('hist').innerHTML=h.length?h.map(function(x,i){
     var d=new Date(x.t),tm=(d.getHours()<10?'0':'')+d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes();
-    return '<li><span class="no">'+dz(h.length-i)+'</span><span class="nm">'+x.n.map(esc).join('، ')+'</span><time>'+dz(tm)+'</time></li>';
+    return '<li><span class="no">'+dz(h.length-i)+'</span><span class="nm">'+(MODE[x.m]?MODE[x.m].tag:'')+x.n.map(esc).join('، ')+'</span><time>'+dz(tm)+'</time></li>';
   }).join(''):'<li><span class="small">لم يتم أي سحب بعد.</span></li>';
 }
 function renderLists(sel){
@@ -488,7 +510,9 @@ function renderLists(sel){
   if(sel>=0)$('listSel').value=String(sel);
 }
 function renderTeams(){
-  var t=S.lastTeams;
+  /* التقسيم يُمسح إذا لم تعد أسماؤه ضمن القائمة */
+  if(S.lastTeams){var have=allNames().slice().sort().join('\n'),was=[].concat.apply([],S.lastTeams).sort().join('\n');if(S.lastTeams.length&&was.split('\n').some(function(n){return have.split('\n').indexOf(n)<0;})){S.lastTeams=null;save();}}
+  var t=S.lastTeams;$('tClear').hidden=!t;
   $('tCopy').hidden=!t;
   $('teams').innerHTML=t?t.map(function(m,i){
     return '<div class="team"><h3>الفريق '+dz(i+1)+' ('+dz(m.length)+')</h3><ul>'+m.map(function(n){return '<li>'+esc(n)+'</li>';}).join('')+'</ul></div>';
@@ -596,7 +620,7 @@ $('btnExit').addEventListener('click',function(){present(false);});
 document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement)document.body.classList.remove('present');});
 document.addEventListener('keydown',function(e){
   if(e.key!=='Escape')return;
-  if(!$('modal').hidden)closeModal(false);else if(document.body.classList.contains('present'))present(false);
+  if(!$('modal').hidden)closeModal(S.mode!=='win');else if(document.body.classList.contains('present'))present(false);
 });
 
 var lastW=0;
@@ -611,7 +635,14 @@ if(document.fonts){
   if(document.fonts.ready)document.fonts.ready.then(draw);
 }
 if(document.fonts&&document.fonts.load)document.fonts.load("700 20px 'Readex Tool'","ابجد").then(function(){draw();});
+$('nameAdd').addEventListener('click',function(){addNames($('nameIn').value);$('nameIn').focus();});
+$('nameIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addNames(this.value);}});
+$('nameIn').addEventListener('paste',function(e){var t=(e.clipboardData||window.clipboardData).getData('text');if(/\n/.test(t)){e.preventDefault();addNames(t);}});
+$('nameChips').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||spinning)return;var l=allNames();l.splice(+b.dataset.n,1);setNames(l);});
+document.querySelector('.modes').addEventListener('click',function(e){var b=e.target.closest('[data-mode]');if(!b||spinning||b.dataset.mode===S.mode)return;S.mode=b.dataset.mode;S.out=[];$('now').textContent='';renderNames();save();});
+$('tClear').addEventListener('click',function(){S.lastTeams=null;renderTeams();save();});
 })();
 </script>
+<script src="../app.js" defer></script>
 </body>
 </html>

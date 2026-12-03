@@ -173,6 +173,7 @@ tr:last-child td{border-bottom:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="../theme.css">
+<style>.palert{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;background:var(--sel-bg);color:var(--sel-fg);padding:12px}.palert[hidden]{display:none}.palert .btn{background:var(--card);color:var(--ink)}</style>
 </head>
 <body>
 <nav class="home-bar on-band" aria-label="العودة"><div><a class="home-link" href="../"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>أدواتي</a></div></nav>
@@ -180,22 +181,19 @@ tr:last-child td{border-bottom:0}
   <div class="in">
     <div class="top">
       <h1 class="brand">
-        <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true">
-          <rect x="1" y="1" width="46" height="46" rx="13" fill="#f4f6fa" fill-opacity=".14" stroke="#f4f6fa" stroke-opacity=".35"/>
-          <path d="M14 36V24a10 10 0 0 1 20 0v12z" fill="none" stroke="#f4f6fa" stroke-width="3" stroke-linejoin="round"/>
-          <path d="M24 14V9M11 36h26" stroke="#f4f6fa" stroke-width="3" stroke-linecap="round"/>
-          <path d="M26.5 7.5a3 3 0 1 1-3-3 2.4 2.4 0 0 0 3 3z" fill="#f2c46d"/>
-        </svg>
+        <span class="blob c1" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 42V27c0-7 7-9 11-15c4 6 11 8 11 15v15"/><path d="M20 12V6M38 42V14l-2-5-2 5M5 42h38M16 42v-7a4 4 0 0 1 8 0v7"/></svg></span>
         <span>مواقيت الصلاة</span>
       </h1>
       <div class="tools">
         <button class="chip" id="btnFmt" type="button"></button>
         <button class="chip" id="btnDig" type="button"></button>
+        <button class="chip" id="btnAlert" type="button"></button>
       </div>
     </div>
     <div class="where"><span class="city" id="cityName"></span><span class="dates" id="todayDates"></span></div>
   </div>
 </header>
+<div class="palert" id="palert" role="alert" hidden><span id="palertTxt"></span><button class="btn" type="button" id="palertOff">حسناً</button></div>
 
 <main class="pad">
   <div class="in">
@@ -643,7 +641,32 @@ setInterval(function(){
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.tab==='big'){WL=null;wake();}});
 
 load();renderSettings();render();
+function note(title){try{if(!('Notification'in window)||Notification.permission!=='granted')return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(function(r){r.showNotification(title,{icon:'apple-touch-icon.png',lang:'ar',dir:'rtl'});});else new Notification(title,{icon:'apple-touch-icon.png',lang:'ar',dir:'rtl'});}catch(e){}}
+var AKEY='prayer-times-alert',ALERT=false,NEXT=null,AAC=null;
+try{ALERT=localStorage.getItem(AKEY)==='1';}catch(e){}
+function chime(){try{if(!AAC)return;[660,880,990].forEach(function(f,i){var o=AAC.createOscillator(),g=AAC.createGain(),t=AAC.currentTime+i*.3;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g);g.connect(AAC.destination);o.start(t);o.stop(t+.55);});}catch(e){}}
+function audio(){try{AAC=AAC||new(window.AudioContext||window.webkitAudioContext)();if(AAC.state==='suspended')AAC.resume();}catch(e){}}
+function alertChip(){var b=$('btnAlert');b.textContent=ALERT?'تنبيه الصلاة: يعمل':'تنبيه الصلاة: متوقف';b.setAttribute('aria-pressed',String(ALERT));}
+function watch(){
+  if(!ALERT){NEXT=null;return;}
+  var c=cityObj(S.city),n=nextPrayer(c);
+  /* ننبّه فقط إذا مرّ الموعد الذي كنا ننتظره للمدينة نفسها خلال الدقيقتين الماضيتين */
+  if(NEXT&&NEXT.city===c.id&&Date.now()>=NEXT.at&&Date.now()-NEXT.at<120000){
+    var msg='دخل وقت '+pname(NEXT.key,NEXT.dn)+' في '+c.n;
+    $('palertTxt').textContent=msg;$('palert').hidden=false;chime();note(msg);NEXT=null;
+  }
+  if(n&&(!NEXT||NEXT.city!==c.id||NEXT.at<=Date.now()||n.at<NEXT.at))NEXT={city:c.id,at:n.at,key:n.key,dn:n.dn};
+}
+$('btnAlert').addEventListener('click',function(){
+  ALERT=!ALERT;try{localStorage.setItem(AKEY,ALERT?'1':'0');}catch(e){}
+  if(ALERT){audio();if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();}
+  NEXT=null;watch();alertChip();
+});
+$('palertOff').addEventListener('click',function(){$('palert').hidden=true;});
+document.addEventListener('click',function(){if(ALERT)audio();});
+alertChip();watch();setInterval(watch,5000);
 })();
 </script>
+<script src="../app.js" defer></script>
 </body>
 </html>
