@@ -123,6 +123,7 @@ body.present .stage .tools{display:none}
 <link rel="stylesheet" href="../theme.css">
 <style>.hub{background:radial-gradient(circle at 35% 28%,#4E7F70,#1F4238 68%)}body.present .stage{background:radial-gradient(circle at 50% 35%,#2F5D50,#0E1815 75%)}</style>
 <style>.addrow{display:flex;gap:8px}.addrow .txt{flex:1;min-width:0}.modes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.modes .lbl{flex:1 1 100%}.modes .pill[aria-pressed=true]{background:var(--sel-bg);color:var(--sel-fg);border-color:var(--sel-bg)}.pill.name{background:var(--accent-t)}</style>
+<style>.norep{display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px}.norep[hidden]{display:none}.norep input{width:20px;height:20px;flex:none}</style>
 </head>
 <body>
 <nav class="home-bar on-band" aria-label="العودة"><div><a class="home-link" href="../"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>أدواتي</a></div></nav>
@@ -144,6 +145,7 @@ body.present .stage .tools{display:none}
     <section class="card" aria-label="العجلة">
       <div class="modes" role="group" aria-label="من تقع عليه القرعة"><span class="lbl">من تقع عليه القرعة</span><button type="button" class="pill" data-mode="win">فائز</button><button type="button" class="pill" data-mode="drop">مستبعد</button><button type="button" class="pill" data-mode="turn">صاحب الدور</button></div>
       <p class="small" id="modeHint"></p>
+      <label class="norep" id="norepRow"><input type="checkbox" id="noRep"> لا يتكرر الفائز السابق في السحبة التالية (من 3 أسماء فأكثر)</label>
       <div class="stage" id="stage">
         <button class="chip exit" id="btnExit" type="button">إنهاء العرض</button>
         <div class="wheelbox" id="box">
@@ -240,7 +242,7 @@ function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 
 /* ---------- state ---------- */
-var S={mode:'win',text:'',out:[],winners:1,teams:2,lists:[],history:[],digits:'en',sound:true,tab:'names',lastTeams:null};
+var S={noRepeat:true,last:[],mode:'win',text:'',out:[],winners:1,teams:2,lists:[],history:[],digits:'en',sound:true,tab:'names',lastTeams:null};
 function load(){
   try{
     var o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;
@@ -254,6 +256,8 @@ function load(){
     if(typeof o.sound==='boolean')S.sound=o.sound;
     if(o.tab==='teams')S.tab='teams';
     if(o.mode==='drop'||o.mode==='turn')S.mode=o.mode;
+    if(o.noRepeat===false)S.noRepeat=false;
+    if(Array.isArray(o.last))S.last=o.last.filter(function(x){return typeof x==='string';});
     if(Array.isArray(o.lastTeams)&&o.lastTeams.every(Array.isArray))S.lastTeams=o.lastTeams;
   }catch(e){}
 }
@@ -375,21 +379,28 @@ function setBusy(b){
   Array.prototype.forEach.call($('outList').children,function(el){el.disabled=b;});
 }
 var pending=null;
-function spin(dir){
+function spin(dir,speed){
   if(spinning||!$('modal').hidden)return;
   if(!shown.length){toast(allNames().length?'استُبعد جميع الأسماء':'أضف الأسماء أولاً');return;}
   unlock();
   var n=shown.length,k=Math.min(S.winners,n);
   if(S.mode==='drop'){if(n<2){toast('بقي مشارك واحد. اضغط «إرجاع الكل» لجولة جديدة');return;}k=Math.min(S.winners,n-1);}
   /* تُحدد النتيجة أولاً بالمولّد العشوائي، ثم تتحرك العجلة إليها */
-  var idx=shuffled(shown.map(function(_,i){return i;})).slice(0,k);
+  var pool=shown.map(function(_,i){return i;});
+  if(S.mode==='win'&&S.noRepeat&&S.last.length&&shown.filter(function(x,i){return shown.indexOf(x)===i;}).length>=3){
+    var other=pool.filter(function(i){return S.last.indexOf(shown[i])<0;});
+    if(other.length>=k)pool=other;
+  }
+  var idx=shuffled(pool).slice(0,k);
   var seg=360/n,off=.15+rnd(7001)/10000;
   var want=((-(idx[0]+off)*seg)%360+360)%360;
   var cur=((rot%360)+360)%360;
   dir=dir<0?-1:1;
   var delta=dir>0?((want-cur+360)%360):-((cur-want+360)%360);
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-  var turns=reduce?1:5+rnd(3),dur=reduce?700:4600+rnd(1200);
+  /* قوة السحب بالإصبع تحدد عدد اللفات ومدة الدوران، أما النتيجة فعشوائية دائماً */
+  var power=speed?Math.min(1,Math.abs(speed)/2.2):rnd(1001)/1000;
+  var turns=reduce?1:3+Math.round(power*8)+rnd(2),dur=reduce?700:2800+Math.round(power*4200)+rnd(900);
   var from=rot,total=delta+dir*360*turns,t0=null;
   setBusy(true);
   function frame(ts){
@@ -407,6 +418,7 @@ function done(names){
   S.history.unshift({n:names,t:Date.now(),m:S.mode});S.history=S.history.slice(0,100);save();
   renderHistory();
   pending=names;
+  S.last=names.slice();save();
   var one=names.length===1;
   $('mTitle').textContent=MODE[S.mode][one?'one':'many'];
   $('mOne').hidden=!one;$('mMany').hidden=one;
@@ -438,19 +450,20 @@ function angle(e){
 box.addEventListener('pointerdown',function(e){
   if(e.target.closest('.hub')||spinning||!shown.length||drag||e.button>0)return;
   e.preventDefault();unlock();
-  drag={id:e.pointerId,last:angle(e),sum:0};
+  drag={id:e.pointerId,last:angle(e),sum:0,trail:[]};
   try{box.setPointerCapture(e.pointerId);}catch(x){}
 });
 box.addEventListener('pointermove',function(e){
   if(!drag||e.pointerId!==drag.id)return;
   var a=angle(e),d=a-drag.last;
   if(d>180)d-=360;if(d<-180)d+=360;
-  drag.last=a;drag.sum+=d;rot+=d;setRot(rot);follow();
+  drag.last=a;drag.sum+=d;rot+=d;drag.trail.push([e.timeStamp,drag.sum]);if(drag.trail.length>6)drag.trail.shift();setRot(rot);follow();
 });
 function endDrag(e){
   if(!drag||e.pointerId!==drag.id)return;
-  var s=drag.sum;drag=null;
-  if(e.type==='pointerup'&&Math.abs(s)>=20)spin(s);
+  var s=drag.sum,t=drag.trail;drag=null;
+  var v=t.length>1?(t[t.length-1][1]-t[0][1])/Math.max(16,t[t.length-1][0]-t[0][0]):.3;
+  if(e.type==='pointerup'&&Math.abs(s)>=20)spin(s,v||.1);
 }
 box.addEventListener('pointerup',endDrag);
 box.addEventListener('pointercancel',endDrag);
@@ -477,6 +490,7 @@ var MODE={win:{one:'الفائز',many:'الفائزون بالترتيب',hint:
 function renderMode(){
   Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.mode===S.mode));});
   $('modeHint').textContent=MODE[S.mode].hint;
+  $('norepRow').hidden=S.mode!=='win';$('noRep').checked=S.noRepeat;
 }
 function setNames(list){S.text=list.join('\n');$('names').value=S.text;renderNames();save();}
 function addNames(v){
@@ -640,6 +654,7 @@ $('nameIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.prevent
 $('nameIn').addEventListener('paste',function(e){var t=(e.clipboardData||window.clipboardData).getData('text');if(/\n/.test(t)){e.preventDefault();addNames(t);}});
 $('nameChips').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||spinning)return;var l=allNames();l.splice(+b.dataset.n,1);setNames(l);});
 document.querySelector('.modes').addEventListener('click',function(e){var b=e.target.closest('[data-mode]');if(!b||spinning||b.dataset.mode===S.mode)return;S.mode=b.dataset.mode;S.out=[];$('now').textContent='';renderNames();save();});
+$('noRep').addEventListener('change',function(){S.noRepeat=this.checked;save();});
 $('tClear').addEventListener('click',function(){S.lastTeams=null;renderTeams();save();});
 })();
 </script>

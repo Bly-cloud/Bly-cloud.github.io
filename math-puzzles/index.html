@@ -213,6 +213,7 @@ h1{font-family:var(--font-display);font-weight:800;font-size:clamp(34px,7vw,52px
 </style>
 <link rel="stylesheet" href="../theme.css">
 <style>.resetrow{text-align:center;margin-top:24px}</style>
+<style>.eq .story{direction:rtl;flex:1 1 100%;font:600 clamp(20px,5vw,28px)/1.9 var(--font);text-align:center}.eq.long{font-size:clamp(28px,7.4vw,60px)}</style>
 </head>
 <body>
 <nav class="home-bar" aria-label="العودة"><div><a class="home-link" href="../"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>أدواتي</a></div></nav>
@@ -323,7 +324,12 @@ var OPS={
 var ALL=['add','sub','mul','div'];
 var SYMOP={'+':'add','−':'sub','×':'mul','÷':'div'};
 var LEVELS={easy:'سهل',medium:'متوسط',hard:'صعب'};
+var STAGES=5;
 var KIND={
+  compare:{tag:'قارن',instr:'اقرأ من اليسار إلى اليمين، ثم ضع إشارة المقارنة.'},
+  sequence:{tag:'أكمل النمط',instr:'ابدأ من اليسار. ما العدد التالي؟'},
+  word:{tag:'مسألة',instr:'اقرأ المسألة واسحب الجواب إلى المربع.'},
+  two:{tag:'خطوتان',instr:'احسب على خطوتين ثم ضع الناتج.'},
   answer:{tag:'أكمل المعادلة',instr:'اسحب الرقم الصحيح إلى المربع.'},
   missing:{tag:'اعثر على العدد الناقص',instr:'اسحب العدد الذي يجعل المعادلة صحيحة.'},
   build:{tag:'ابنِ المعادلة',instr:'اسحب عددين إلى المربعين ليصبح الناتج صحيحاً.'},
@@ -332,7 +338,7 @@ var KIND={
 var MSG_OK=['أحسنت!','ممتاز!','رائع جداً!','لغز محلول!','يا لك من بطل!'];
 var MSG_NO=['ليس تماماً، جرّب مرة أخرى.','حاول مرة أخرى، أنت تستطيع.','لا بأس، فكّر مرة ثانية.'];
 
-var S={digits:'ar',sound:true,level:'easy',points:0,best:{},theme:'balloon'};
+var S={stage:{},seen:[],digits:'ar',sound:true,level:'easy',points:0,best:{},theme:'balloon'};
 var R=null, view='home', D=null;
 function $(id){return document.getElementById(id);}
 function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);for(var k in o){if(Object.prototype.hasOwnProperty.call(S,k))S[k]=o[k];}}}catch(e){}}
@@ -367,32 +373,35 @@ function play(k,n){
   }catch(e){}
 }
 
-/* puzzle generation */
-function make(op,level){
-  var a,b,c;
+/* puzzle generation: المستوى يحدد المدى، والمرحلة ترفعه تدريجياً */
+function stageOf(op){var v=+S.stage[op+'-'+S.level];return v>=1&&v<=STAGES?v:1;}
+function make(op,level,st){
+  var a,b,c,i=(st||1)-1;
   if(op==='add'){
-    if(level==='easy'){a=rnd(1,9);b=rnd(1,10-a);}
-    else if(level==='medium'){a=rnd(5,20);b=rnd(3,15);}
-    else{a=rnd(12,78);b=rnd(11,99-a);}
-    c=a+b;
+    var M={easy:[10,12,15,18,20],medium:[25,35,45,60,80],hard:[99,150,250,500,999]}[level][i];
+    var lo={easy:1,medium:4,hard:Math.floor(M/9)}[level];
+    a=rnd(lo,M-lo);b=rnd(lo,M-a);c=a+b;
   }else if(op==='sub'){
-    if(level==='easy'){a=rnd(3,10);b=rnd(1,a-1);}
-    else if(level==='medium'){a=rnd(11,30);b=rnd(3,a-2);}
-    else{a=rnd(30,99);b=rnd(11,a-5);}
-    c=a-b;
-  }else if(op==='mul'){
-    if(level==='easy'){a=rnd(2,5);b=rnd(1,5);}
-    else if(level==='medium'){a=rnd(2,10);b=rnd(2,10);}
-    else{a=rnd(6,12);b=rnd(6,12);}
-    c=a*b;
+    var T={easy:[10,12,15,18,20],medium:[30,40,50,65,80],hard:[99,150,250,500,999]}[level][i];
+    var l={easy:1,medium:3,hard:Math.floor(T/9)}[level];
+    a=rnd(Math.max(l+2,Math.floor(T/3)),T);b=rnd(l,a-1);c=a-b;
   }else{
-    var q;
-    if(level==='easy'){b=rnd(2,5);q=rnd(1,5);}
-    else if(level==='medium'){b=rnd(2,10);q=rnd(2,10);}
-    else{b=rnd(6,12);q=rnd(6,12);}
-    a=b*q;c=q;
+    var big={easy:[3,3,4,5,5],medium:[6,7,8,9,10],hard:[12,12,15,18,25]}[level][i];
+    var other={easy:[5,6,7,9,10],medium:[10,10,10,11,12],hard:[12,15,15,18,20]}[level][i];
+    var low={easy:1,medium:2,hard:4}[level];
+    var x=rnd(Math.max(2,low),big),y=rnd(low,other);
+    if(op==='mul'){a=x;b=y;c=a*b;}else{b=x;c=y;a=x*y;}
   }
   return {a:a,b:b,c:c};
+}
+var WHO=[['سارة',1],['خالد',0],['نورة',1],['فهد',0],['ريم',1],['سلمان',0]];
+var THINGS=['الأقلام','الملصقات','التمرات','الكرات','البطاقات','الأصداف','المكعبات','الطوابع'];
+function story(op,a,b){
+  var w=any(WHO),n=w[0],g=w[1],o=any(THINGS),F=function(m,fm){return g?fm:m;};
+  if(op==='add')return 'مع '+n+' '+f(a)+' من '+o+'، ثم '+F('أخذ','أخذت')+' '+f(b)+' أخرى. كم صار '+F('معه','معها')+'؟';
+  if(op==='sub')return 'مع '+n+' '+f(a)+' من '+o+'، ثم '+F('أعطى صديقه','أعطت صديقتها')+' '+f(b)+' منها. كم بقي '+F('معه','معها')+'؟';
+  if(op==='mul')return F('رتّب','رتّبت')+' '+n+' '+o+' في علب. عدد العلب '+f(a)+'، وفي كل علبة '+f(b)+'. كم العدد كله؟';
+  return F('وزّع','وزّعت')+' '+n+' '+f(a)+' من '+o+' بالتساوي على علب عددها '+f(b)+'. كم في كل علبة؟';
 }
 function pickOptions(ans,extra){
   var cand=[];
@@ -406,8 +415,8 @@ function pickOptions(ans,extra){
   while(out.length<4&&g++<60){var v=Math.max(0,ans+rnd(-6,6));if(out.indexOf(v)<0)out.push(v);}
   return shuffle(out);
 }
-function buildPuzzle(kind,op,level){
-  var q=make(op,level),a=q.a,b=q.b,c=q.c,sym=OPS[op].sym;
+function buildPuzzle(kind,op,level,st){
+  var q=make(op,level,st),a=q.a,b=q.b,c=q.c,sym=OPS[op].sym;
   var p={kind:kind,op:op,a:a,b:b,c:c,key:kind+op+a+'_'+b,hide:''},vals;
   if(kind==='answer'){
     p.tokens=[{t:'n',v:a},{t:'o',v:sym},{t:'n',v:b},{t:'e'},{t:'s'}];
@@ -435,6 +444,34 @@ function buildPuzzle(kind,op,level){
     }
     shuffle(vals);
     p.check=function(v){return calc(v[0],op,v[1])===c;};
+  }else if(kind==='compare'){
+    var d=Math.random()<.3?c:Math.max(0,c+any([-1,1])*rnd(1,Math.max(2,Math.round(c/8))));
+    p.d=d;p.key+='_'+d;
+    p.tokens=[{t:'n',v:a},{t:'o',v:sym},{t:'n',v:b},{t:'s'},{t:'n',v:d}];
+    vals=['<','=','>'];
+    p.check=function(v){return v[0]===(c<d?'<':c>d?'>':'=');};
+  }else if(kind==='sequence'){
+    var step={easy:rnd(1,2+st),medium:rnd(2,4+st*2),hard:rnd(6,12+st*6)}[level];
+    var down=op==='sub'||op==='div'||(op!=='add'&&op!=='mul'&&Math.random()<.5);
+    var start=down?step*4+rnd(0,step*3):rnd(0,step*3);
+    if(op==='mul'||op==='div')start=down?step*(rnd(0,5)+4):step*rnd(1,5);
+    var sg=down?-1:1,ans=start+sg*step*3;
+    p.nums=[start,start+sg*step,start+sg*step*2];p.step=sg*step;p.c=ans;p.key=kind+op+start+'_'+p.step;
+    p.tokens=[{t:'n',v:p.nums[0]},{t:'o',v:'،'},{t:'n',v:p.nums[1]},{t:'o',v:'،'},{t:'n',v:p.nums[2]},{t:'o',v:'،'},{t:'s'}];
+    vals=pickOptions(ans,[step,-step]);
+    p.check=function(v){return v[0]===ans;};
+  }else if(kind==='word'){
+    p.tokens=[{t:'q',v:story(op,a,b)},{t:'s'}];
+    vals=pickOptions(c,[a-c,b-c]);
+    p.check=function(v){return v[0]===c;};
+  }else if(kind==='two'){
+    var plus=op==='mul'||op==='div';
+    var e=plus?rnd(1,{easy:5,medium:12,hard:40}[level]):rnd(1,Math.max(1,c-1));
+    var res=plus?c+e:c-e,sym2=plus?'+':'−';
+    p.e=e;p.sym2=sym2;p.key+='_'+e;
+    p.tokens=[{t:'n',v:a},{t:'o',v:sym},{t:'n',v:b},{t:'o',v:sym2},{t:'n',v:e},{t:'e'},{t:'s'}];
+    vals=pickOptions(res,[e,-e]);
+    p.check=function(v){return v[0]===res;};
   }else{
     p.tokens=[{t:'n',v:a},{t:'s'},{t:'n',v:b},{t:'e'},{t:'n',v:c}];
     vals=shuffle(['+','−','×','÷']);
@@ -446,18 +483,27 @@ function buildPuzzle(kind,op,level){
   p.done=false;p.locked=false;
   return p;
 }
+var PLAN=[
+  {answer:4,missing:3,compare:2,word:1},
+  {answer:2,missing:2,build:2,compare:2,sequence:1,word:1},
+  {answer:1,missing:2,build:2,compare:1,sequence:2,word:2},
+  {missing:2,build:2,compare:2,sequence:1,word:2,two:1},
+  {missing:1,build:2,compare:1,sequence:2,word:2,two:2}
+];
 function genRound(op){
-  var kinds=op==='mix'
-    ?['answer','answer','missing','missing','build','build','build','operator','operator','operator']
-    :['answer','answer','answer','missing','missing','missing','build','build','build','build'];
+  var st=stageOf(op),plan=PLAN[st-1],kinds=[];
+  Object.keys(plan).forEach(function(k){for(var i=0;i<plan[k];i++)kinds.push(k);});
   shuffle(kinds);
-  var fi=kinds.indexOf('answer');kinds[fi]=kinds[0];kinds[0]='answer';
+  if(op==='mix'){kinds[0]='operator';kinds[1]='operator';shuffle(kinds);}
   var used={},out=[];
+  (S.seen||[]).forEach(function(k){used[k]=1;});
   kinds.forEach(function(k){
     var p,tries=0;
-    do{p=buildPuzzle(k,op==='mix'?any(ALL):op,S.level);tries++;}while(used[p.key]&&tries<40);
+    do{p=buildPuzzle(k,op==='mix'?any(ALL):op,S.level,st);tries++;}while(used[p.key]&&tries<60);
     used[p.key]=1;out.push(p);
   });
+  /* لا تتكرر الأسئلة الأخيرة في الجولات التالية */
+  S.seen=(S.seen||[]).concat(out.map(function(p){return p.key;})).slice(-150);save();
   return out;
 }
 
@@ -479,6 +525,7 @@ function visual(p){
     return place(a,b,'اطرح الآحاد ثم العشرات. إذا لم تكفِ الآحاد، استلف عشرة.');
   }
   if(p.op==='mul'){
+    if(a*b>100)return '<p>قسّم أحد العددين: <b dir="ltr">'+f(a)+' × '+f(Math.floor(b/10)*10)+'</b> ثم <b dir="ltr">'+f(a)+' × '+f(b%10)+'</b>، واجمع الناتجين.</p>';
     return '<div class="vis" aria-hidden="true"><div class="dgrid" style="--cols:'+b+'">'+dots(a*b)+'</div></div><p>عدد الصفوف: '+f(a)+'، وعدد النقاط في كل صف: '+f(b)+'. عدّ كل النقاط.</p>';
   }
   var h='';
@@ -492,6 +539,10 @@ function visual(p){
 function hintHTML(p){
   var a=p.a,b=p.b,c=p.c,op=p.op,t='';
   if(p.kind==='answer')return visual(p);
+  if(p.kind==='compare')return '<p>احسب الطرف الذي فيه العملية أولاً، ثم قارنه بالعدد '+f(p.d)+'. الفتحة الواسعة في الإشارة تكون جهة العدد الأكبر.</p>';
+  if(p.kind==='sequence')return '<p>انظر كم '+(p.step>0?'يزيد':'ينقص')+' كل عدد عن الذي قبله: من '+f(p.nums[0])+' إلى '+f(p.nums[1])+'. طبّق المقدار نفسه على '+f(p.nums[2])+'.</p>';
+  if(p.kind==='word')return '<p>هل صار العدد أكثر أم أقل أم تكرّر أم توزّع؟ العملية هنا: <b dir="ltr">'+f(a)+' '+OPS[op].sym+' '+f(b)+'</b></p>';
+  if(p.kind==='two')return '<p>ابدأ بالعملية الأولى: <b dir="ltr">'+f(a)+' '+OPS[op].sym+' '+f(b)+'</b>، ثم '+(p.sym2==='+'?'أضف ':'اطرح ')+f(p.e)+' من الناتج.</p>';
   if(p.kind==='build'){
     if(op==='add')t='اختر عددين مجموعهما '+f(c)+'. ابدأ بعدد كبير ثم ابحث عن الباقي.';
     else if(op==='sub')t='اختر عددين الفرق بينهما '+f(c)+'. يأتي العدد الأكبر أولاً.';
@@ -522,7 +573,7 @@ function updateChrome(){
 }
 function bestText(op){
   var v=S.best[op+'-'+S.level];
-  return v==null?'لم تلعب بعد':'أفضل نتيجة: '+f(v)+' من '+f(TOTAL);
+  return 'المرحلة '+f(stageOf(op))+' من '+f(STAGES)+(v==null?'':'، أفضلك '+f(v));
 }
 function renderHome(){
   updateChrome();
@@ -543,10 +594,10 @@ function renderHome(){
   renderLabHome();
 }
 function curP(){return R&&R.qs?R.qs[R.i]:null;}
-function tileLabel(t){return typeof t.v==='number'?f(t.v):t.v;}
+function tileLabel(t){return typeof t.v==='number'?f(t.v):t.v==='<'?'&lt;':t.v==='>'?'&gt;':t.v;}
 function tileHTML(p,t){
   var isOp=typeof t.v!=='number',lab=tileLabel(t);
-  return '<div class="tile'+(isOp?' tsym':'')+'" role="button" tabindex="0" data-id="'+t.id+'" aria-label="'+lab+'">'+lab+'</div>';
+  return '<div class="tile'+(isOp?' tsym':'')+'" dir="ltr" role="button" tabindex="0" data-id="'+t.id+'" aria-label="'+lab+'">'+lab+'</div>';
 }
 function eqHTML(p){
   var h='',si=0;
@@ -554,6 +605,7 @@ function eqHTML(p){
     if(t.t==='n')h+='<span class="tk">'+f(t.v)+'</span>';
     else if(t.t==='o')h+='<span class="tk o">'+t.v+'</span>';
     else if(t.t==='e')h+='<span class="tk">=</span>';
+    else if(t.t==='q')h+='<span class="story" dir="rtl">'+t.v+'</span>';
     else{
       var id=p.slots[si],cls='slot'+(p.done?' ok':(p.locked?' bad':''));
       h+='<span class="'+cls+'" data-slot="'+si+'">'+(id!==null?tileHTML(p,p.tiles[id]):'')+'</span>';
@@ -569,7 +621,8 @@ function buildQ(){
   $('ptag').textContent=KIND[p.kind].tag;
   $('eq').innerHTML=eqHTML(p);
   $('instr').textContent=KIND[p.kind].instr;
-  $('trayLbl').textContent=p.kind==='operator'?'صندوق الإشارات':'صندوق الأرقام';
+  $('eq').classList.toggle('long',p.tokens.length>5||p.kind==='compare');
+  $('trayLbl').textContent=(p.kind==='operator'||p.kind==='compare')?'صندوق الإشارات':'صندوق الأرقام';
   var placed={};p.slots.forEach(function(id){if(id!==null)placed[id]=1;});
   $('tray').innerHTML=p.tiles.filter(function(t){return !placed[t.id];}).map(function(t){return tileHTML(p,t);}).join('');
   var hint=$('hint');
@@ -585,14 +638,14 @@ function buildQ(){
   $('prog').innerHTML=pr;
   $('qcount').textContent='اللغز '+f(R.i+1)+' من '+f(TOTAL);
   $('gScore').textContent=f(R.score);
-  $('gTitle').textContent=OPS[R.op].name+' · '+LEVELS[S.level];
+  $('gTitle').textContent=OPS[R.op].name+' · '+LEVELS[S.level]+' · المرحلة '+f(R.stage);
 }
 function newPuzzle(){
   R.firstWrong=false;R.hint=false;R.fbT='';R.fbC='';
   buildQ();
 }
 function startRound(op){
-  R={op:op,qs:genRound(op),i:0,score:0,res:[],firstWrong:false,hint:false,fbT:'',fbC:''};
+  R={op:op,stage:stageOf(op),qs:genRound(op),i:0,score:0,res:[],firstWrong:false,hint:false,fbT:'',fbC:''};
   show('game');newPuzzle();
 }
 
@@ -645,6 +698,9 @@ function finish(){
   var key=R.op+'-'+S.level;
   S.points+=R.score;
   if(S.best[key]==null||R.score>S.best[key])S.best[key]=R.score;
+  R.up=0;
+  if(R.score>=8&&R.stage<STAGES){S.stage[key]=R.up=R.stage+1;}
+  R.top=R.score>=8&&R.stage===STAGES;
   save();
   R.stars=stars(R.score);
   show('result');renderResult(true);
@@ -658,7 +714,9 @@ function renderResult(fresh){
   $('rstars').innerHTML=st;
   $('rscore').textContent=f(R.score)+' من '+f(TOTAL);
   var m=R.score===10?'درجة كاملة! أنت بطل الألغاز.':R.score>=8?'ممتاز، اقتربت من الدرجة الكاملة.':R.score>=5?'جيد جداً، التدريب يصنع الفرق.':'لا بأس، جرّب مرة أخرى وستتحسن.';
+  m+=R.up?' فتحت المرحلة '+f(R.up)+'.':R.top?(S.level==='hard'?' أتممت جميع المراحل.':' أتممت المراحل، جرّب المستوى التالي.'):R.stage<STAGES?' تُفتح المرحلة التالية عند '+f(8)+' إجابات صحيحة من أول محاولة.':'';
   $('rmsg').textContent=m;
+  $('btnAgain').textContent=R.up?'ابدأ المرحلة '+f(R.up):'العب مرة أخرى';
   if(fresh){if(R.stars>=2){play('win');confetti();}else play('ok');}
 }
 function confetti(){
@@ -1057,10 +1115,10 @@ try{document.documentElement.setAttribute('dir','rtl');document.documentElement.
 load();renderHome();show('home');
 (function(){
   var w=document.createElement('p'),b=document.createElement('button'),arm=0;
-  w.className='resetrow';b.type='button';b.className='btn';b.id='btnReset';b.textContent='تصفير النقاط';
+  w.className='resetrow';b.type='button';b.className='btn';b.id='btnReset';b.textContent='تصفير النقاط والمراحل';
   b.addEventListener('click',function(){
-    if(!arm){b.textContent='اضغط مرة أخرى للتأكيد';arm=setTimeout(function(){arm=0;b.textContent='تصفير النقاط';},3000);return;}
-    clearTimeout(arm);arm=0;S.points=0;S.best={};save();renderHome();b.textContent='تم التصفير';setTimeout(function(){b.textContent='تصفير النقاط';},1500);
+    if(!arm){b.textContent='اضغط مرة أخرى للتأكيد';arm=setTimeout(function(){arm=0;b.textContent='تصفير النقاط والمراحل';},3000);return;}
+    clearTimeout(arm);arm=0;S.points=0;S.best={};S.stage={};S.seen=[];save();renderHome();b.textContent='تم التصفير';setTimeout(function(){b.textContent='تصفير النقاط والمراحل';},1500);
   });
   w.appendChild(b);$('ops').parentNode.appendChild(w);
 })();

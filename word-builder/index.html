@@ -120,6 +120,7 @@ th{color:var(--muted);font-weight:700}
 </style>
 <link rel="stylesheet" href="../theme.css">
 <style>.mine{display:flex;flex-direction:column;gap:8px}.mine input{min-height:48px;border:2px solid var(--line);border-radius:16px;padding:6px 12px;background:var(--soft);color:var(--ink)}.mrow{display:flex;align-items:center;gap:12px;margin-top:10px}.mrow img{width:56px;height:56px;border-radius:14px}.mrow b{flex:1}</style>
+<style>.journey{display:flex;flex-direction:column;gap:6px}.jbar{height:14px;border-radius:99px;background:var(--soft);overflow:hidden}.jbar i{display:block;height:100%;background:var(--btn)}.sentence{font-size:clamp(22px,6vw,30px);line-height:2;text-align:center;margin:12px 0}.sentence .gap{display:inline-block;min-width:2.4em;border-bottom:4px dashed var(--line)}.wchoices{width:100%;max-width:380px;margin-inline:auto;align-self:stretch;display:grid;grid-template-columns:1fr 1fr;gap:10px}.wchoice{min-height:64px;border:3px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);font:600 clamp(22px,6vw,30px) var(--font);cursor:pointer}.wchoice:disabled{opacity:.35}.wchoice.ok{background:var(--btn);border-color:var(--btn);color:var(--btn-fg)}</style>
 </head>
 <body>
 <nav class="home-bar" aria-label="العودة"><div><a class="home-link" href="../"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>أدواتي</a></div></nav>
@@ -213,7 +214,41 @@ var WORDS=[
  ['عصفور','عُصْفُور',3,'animals'],['دراجة','دَرَّاجَة',3,'transport'],['نافذة','نَافِذَة',3,'home'],['سحابة','سَحَابَة',3,'nature'],['فراشة','فَرَاشَة',3,'animals'],
  ['مفتاح','مِفْتَاح',3,'home'],['سلحفاة','سُلَحْفَاة',3,'animals'],['زرافة','زَرَافَة',3,'animals'],['مدرسة','مَدْرَسَة',3,'school'],['مسطرة','مِسْطَرَة',3,'school'],['صاروخ','صَارُوخ',3,'transport']
 ];
-var CATS=[['all','كل المجموعات'],['food','الفواكه والطعام'],['animals','الحيوانات'],['home','البيت والأماكن'],['school','المدرسة'],['nature','الطبيعة'],['transport','المواصلات'],['mine','كلماتي']];
+/* كلمات إضافية */
+(function(){
+var K='fill="none" stroke="#2f3b52" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"';
+function P(d,c){return '<path d="'+d+'" fill="'+c+'" '+O+'/>';}
+function C(x,y,r,c){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" '+O+'/>';}
+function Rc(x,y,w,h,c,r){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(r||3)+'" fill="'+c+'" '+O+'/>';}
+ART['تاج']=P('M14 74L10 30l22 20 18-30 18 30 22-20-4 44z','#f2c45a')+Rc(14,74,72,12,'#e8907e')+C(50,18,5,'#e8907e')+C(10,28,5,'#7fb3d9')+C(90,28,5,'#7fb3d9');
+ART['علم']=Rc(18,8,6,86,'#a5734a')+P('M24 14q16-8 30 0t30 0v40q-16 8-30 0t-30 0z','#7cc4a8');
+ART['قلب']=P('M50 86C20 66 8 48 14 32c6-18 28-18 36-2 8-16 30-16 36 2 6 16-6 34-36 54z','#e8737e');
+ART['عنب']=P('M50 22q2-12 14-14','none')+P('M52 20q16-12 28 0-14 12-28 0z','#7cc4a8')+[[34,34],[50,34],[66,34],[42,48],[58,48],[34,48],[66,48],[42,62],[58,62],[50,76]].map(function(p){return C(p[0],p[1],9,'#9b7cc4');}).join('');
+ART['سلم']='<path d="M32 8L24 92M68 8l8 84M31 22h38M29 38h42M27 54h46M26 70h48" '+K+'/>';
+ART['مقص']='<path d="M30 14l36 54M70 14L34 68" '+K+'/><circle cx="28" cy="76" r="11" fill="none" stroke="#e8737e" stroke-width="7"/><circle cx="72" cy="76" r="11" fill="none" stroke="#e8737e" stroke-width="7"/>'+C(50,44,4,'#f2c45a');
+ART['دلو']='<path d="M22 40C22 6 78 6 78 40" '+K+'/>'+P('M18 38h64l-9 50H27z','#7fb3d9')+Rc(16,34,68,9,'#6a9fcf');
+ART['عين']=P('M8 50q42-46 84 0-42 46-84 0z','#ffffff')+C(50,50,18,'#7fb3d9')+'<circle cx="50" cy="50" r="8" fill="#2f3b52"/><circle cx="55" cy="44" r="3.5" fill="#fff"/><path d="M24 26l-6-10M50 20V8M76 26l6-10" '+K+'/>';
+ART['خبز']=P('M14 46q0-26 36-26t36 26q0 8-8 10v26H22V56q-8-2-8-10z','#e8b877')+'<path d="M36 36l8 12M52 34l8 12" '+K+'/>';
+ART['بحر']=C(72,24,12,'#f2c45a')+P('M6 52q11-10 22 0t22 0 22 0 22 0v38H6z','#7fb3d9')+'<path d="M16 68q8-7 16 0t16 0M52 78q8-7 16 0t16 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
+ART['شمعة']=Rc(38,40,24,48,'#fff6e3')+'<path d="M50 40v-8" '+K+'/>'+P('M50 8q14 14 0 24-14-10 0-24z','#f0a43a')+Rc(24,86,52,8,'#f2c45a');
+ART['سرير']=Rc(8,24,10,66,'#a5734a')+Rc(82,46,10,44,'#a5734a')+Rc(18,58,64,18,'#7fb3d9')+Rc(20,46,22,14,'#ffffff',6)+Rc(44,52,38,12,'#e8907e');
+ART['قبعة']=P('M24 64V42q0-24 26-24t26 24v22z','#e8737e')+P('M10 70q40-14 80 0-40 18-80 0z','#e8737e')+Rc(24,52,52,10,'#f2c45a');
+ART['كعكة']=Rc(18,52,64,34,'#f3b48a',6)+P('M18 60q8 12 16 0t16 0 16 0 16 0V50H18z','#ffffff')+Rc(46,28,8,22,'#7fb3d9')+P('M50 12q8 8 0 14-8-6 0-14z','#f0a43a');
+ART['ملعقة']='<g transform="rotate(35 50 50)">'+Rc(45,42,10,52,'#c3ccd8',5)+'<ellipse cx="50" cy="26" rx="17" ry="21" fill="#dfe7ef" '+O+'/></g>';
+ART['بالون']='<path d="M50 70q-10 12 0 24" '+K+'/><ellipse cx="50" cy="38" rx="27" ry="32" fill="#e8737e" '+O+'/>'+P('M45 74l5-6 5 6z','#e8737e');
+ART['طاولة']=Rc(10,34,80,12,'#c8945e')+Rc(18,46,9,42,'#a5734a')+Rc(73,46,9,42,'#a5734a');
+ART['نظارة']=C(29,54,19,'#e4f0f8')+C(71,54,19,'#e4f0f8')+'<path d="M48 50q2-6 4 0M10 50L6 34M90 50l4-16" '+K+'/>';
+[['تاج','تَاج','things'],['علم','عَلَم','school'],['قلب','قَلْب','things'],['عنب','عِنَب','food'],['سلم','سُلَّم','home'],['مقص','مِقَصّ','school'],['دلو','دَلْو','home'],['عين','عَيْن','things'],['خبز','خُبْز','food'],['بحر','بَحْر','nature'],
+ ['شمعة','شَمْعَة','home'],['سرير','سَرِير','home'],['قبعة','قُبَّعَة','things'],['كعكة','كَعْكَة','food'],['ملعقة','مِلْعَقَة','home'],['بالون','بَالُون','things'],['طاولة','طَاوِلَة','home'],['نظارة','نَظَّارَة','things']].forEach(function(w){
+  WORDS.push([w[0],w[1],w[0].length<=3?1:w[0].length===4?2:3,w[2]]);
+});
+})();
+/* كلمات قد تصلح أيضاً للجملة فلا تُعرض ضمن الاختيارات */
+var AMBIG={'مدرسة':'مسجد بيت خيمة','مسجد':'بيت خيمة مدرسة','كرسي':'سرير طاولة جمل دراجة قارب جبل سلم سيارة قطار طائرة صاروخ حقيبة فيل','سرير':'بيت خيمة سيارة قطار طائرة قارب مسجد مدرسة','بيت':'خيمة',
+ 'سمك':'بطة قارب سلحفاة','بطة':'سمك قارب سلحفاة','قارب':'بطة سمك بالون','نجم':'قمر طائرة صاروخ شمس','قمر':'نجم','شمس':'قمر نجم عصفور طائرة بالون','طائرة':'صاروخ عصفور بالون فراشة','صاروخ':'طائرة بالون','عصفور':'بطة','كوب':'ملعقة دلو','دلو':'كوب',
+ 'شجرة':'نخلة خيمة مظلة','نخلة':'شجرة','جزرة':'موز عنب خبز كعكة تفاحة برتقالة بطيخ','موز':'تفاحة عنب برتقالة بطيخ جزرة خبز كعكة','عنب':'موز بطيخ','خبز':'كعكة','حقيبة':'سيارة','جبل':'سلم نخلة شجرة','سلم':'جبل كرسي','ساعة':'شمس','تاج':'قبعة','مفتاح':'مقص'};
+var SENT={'باب':'أطرق الـ__ قبل الدخول','بيت':'تسكن أسرتي في __ جميل','قلم':'أكتب واجبي بالـ__','شمس':'تشرق الـ__ في الصباح','قمر':'يظهر الـ__ في الليل','كرة':'ألعب بالـ__ في الملعب','سمك':'يعيش الـ__ في الماء','قطة':'الـ__ تموء','كوب':'أشرب الحليب من الـ__','جمل':'الـ__ سفينة الصحراء','بطة':'الـ__ تسبح في البركة','موز':'القرد يحب أكل الـ__','نجم':'يلمع الـ__ في السماء','مطر':'ينزل الـ__ من الغيم','فيل':'للـ__ خرطوم طويل','جبل':'تسلّقنا الـ__ العالي','كتاب':'أقرأ قصة في الـ__','وردة':'رائحة الـ__ جميلة','شجرة':'جلسنا في ظل الـ__','نحلة':'تصنع الـ__ العسل','ساعة':'أعرف الوقت من الـ__','قارب':'يطفو الـ__ فوق الماء','أرنب':'يقفز الـ__ بأذنيه الطويلتين','كرسي':'أجلس على الـ__','جزرة':'أكل الأرنب الـ__','بيضة':'خرج الكتكوت من الـ__','مظلة':'أفتح الـ__ حين تمطر','خيمة':'نصبنا الـ__ في البر','نخلة':'نجني التمر من الـ__','قطار':'يسير الـ__ على السكة','مسجد':'أصلي مع أبي في الـ__','بطيخ':'الـ__ أحمر من الداخل وقشرته خضراء','سيارة':'أبي يقود الـ__','طائرة':'تحلق الـ__ فوق السحاب','حقيبة':'أضع كتبي في الـ__','عصفور':'يغرد الـ__ في الصباح','دراجة':'أحرك دواسة الـ__ بقدمي','فراشة':'للـ__ جناحان ملونان','مفتاح':'أفتح القفل بالـ__','سلحفاة':'تمشي الـ__ ببطء','زرافة':'رقبة الـ__ طويلة جداً','مدرسة':'أتعلم في الـ__','مسطرة':'أرسم خطاً مستقيماً بالـ__','صاروخ':'انطلق الـ__ إلى الفضاء','عنب':'قطفنا عنقود الـ__','خبز':'يصنع الخباز الـ__','مقص':'أقص الورق بالـ__','دلو':'ملأت الـ__ بالماء','سرير':'أنام في الـ__','ملعقة':'آكل الحساء بالـ__','شمعة':'أضاءت الـ__ الغرفة','نظارة':'يرى جدي أوضح حين يلبس الـ__','بحر':'سبحنا في مياه الـ__','تاج':'وضع الملك الـ__ على رأسه','سلم':'صعدت على الـ__ درجة درجة'};
+var CATS=[['all','كل المجموعات'],['food','الفواكه والطعام'],['animals','الحيوانات'],['home','البيت والأماكن'],['school','المدرسة'],['nature','الطبيعة'],['transport','المواصلات'],['things','أشياء متنوعة'],['mine','كلماتي']];
 var LEVELS=[['1','سهل: 3 حروف'],['2','متوسط: 4 حروف'],['3','متقدم: 5 حروف فأكثر'],['mix','منوّع']];
 var GAMES=[
  ['build','ركّب الكلمة','اسحب الحروف لتكتب اسم الصورة.','g1','أ ب'],
@@ -221,6 +256,9 @@ var GAMES=[
  ['missing','الحرف الناقص','أكمل الكلمة بالحرف الذي ينقصها.','g3','ـ؟ـ'],
  ['first','الحرف الأول','بأي حرف يبدأ اسم الصورة؟','g4','؟ـ'],
  ['read','اقرأ واختر','اقرأ الكلمة واختر صورتها.','g5','اقرأ'],
+ ['last','الحرف الأخير','بأي حرف ينتهي اسم الصورة؟','g2','ـ؟'],
+ ['spell','الكتابة الصحيحة','اختر الكلمة المكتوبة صحيحاً.','g3','صح'],
+ ['sentence','أكمل الجملة','اختر الكلمة التي تتم المعنى.','g4','...'],
  ['mix','جولة منوّعة','ألعاب مختلفة في جولة واحدة.','g6','10']
 ];
 var ALPH='ابتثجحخدذرزسشصضطظعغفقكلمنهوي'.split('');
@@ -231,7 +269,7 @@ var MSG_OK=['أحسنت!','ممتاز!','رائع!','عمل جميل!','أنت �
 var MSG_NO=['حاول مرة أخرى.','قريب، جرّب ثانية.','لا بأس، فكّر من جديد.'];
 
 /* ---------- state ---------- */
-var S={level:'1',cat:'all',tashkeel:true,fx:true,names:false,stats:{},rounds:0};
+var S={master:{},level:'1',cat:'all',tashkeel:true,fx:true,names:false,stats:{},rounds:0};
 var R=null,view='home',D=null,resetArm=false;
 var MKEY='word-builder-custom',MINE=[];
 function addWord(x){
@@ -266,6 +304,7 @@ document.addEventListener('click',function(e){
   img.src=u;
 });
 function load(){
+  try{var m0=JSON.parse(localStorage.getItem(KEY)||'{}').master;if(m0&&typeof m0==='object')S.master=m0;}catch(e){}
   try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;
     if(LEVELS.some(function(l){return l[0]===o.level;}))S.level=o.level;
     if(CATS.some(function(c){return c[0]===o.cat;}))S.cat=o.cat;
@@ -328,19 +367,48 @@ function buildQ(type,w){
   }else if(type==='first'){
     var others=shuffle(ALPH.filter(function(c){return c!==L[0]&&c!=='ا';})).slice(0,3);
     q.tiles=mkTiles(shuffle([L[0]].concat(others)));q.open=[0];q.firstOnly=true;
+  }else if(type==='last'){
+    var end=L[L.length-1];
+    var oth=shuffle(ALPH.filter(function(c){return c!==end&&c!=='ا';})).slice(0,3);
+    q.tiles=mkTiles(shuffle([end].concat(oth)));q.open=[L.length-1];
+    L.forEach(function(c,i){if(i<L.length-1)q.fixed[i]='';});
+  }else if(type==='spell'){
+    var wrong=[],g=0;
+    while(wrong.length<3&&g++<60){
+      var C2=L.slice(),k2=rnd(0,L.length-1);
+      if(g%3===0&&L.length>2){var j=k2?k2-1:1,tm=C2[k2];C2[k2]=C2[j];C2[j]=tm;}else C2[k2]=similarTo(C2[k2],1,[C2[k2]])[0];
+      var v=C2.join('');
+      if(v!==w[0]&&wrong.indexOf(v)<0&&!WORDS.some(function(x){return x[0]===v;}))wrong.push(v);
+    }
+    q.choices=shuffle([w[0]].concat(wrong));
+  }else if(type==='sentence'){
+    var far=shuffle(WORDS.filter(function(x){return x[3]!==w[3]&&x[3]!=='mine'&&(AMBIG[w[0]]||'').split(' ').indexOf(x[0])<0;})).slice(0,3);
+    q.choices=shuffle([w].concat(far)).map(function(x){return x[0];});
   }else{
     var opts=[w].concat(shuffle(WORDS.filter(function(x){return x[0]!==w[0];})).slice(0,3));
     q.choices=shuffle(opts);
   }
+  if(type==='spell'||type==='sentence')q.words=true;
   q.open&&q.open.forEach(function(i){q.placed[i]=null;});
   return q;
 }
+/* الكلمات الأقل ظهوراً والأكثر تعثراً تأتي أولاً، فتتغير الجولة كل مرة */
+function ranked(list){
+  return list.map(function(w){var x=S.stats[w[0]]||{};return [w,(x.t||0)-Math.min(2,(x.e||0)+(x.h||0))*.8+Math.random()*1.5];})
+    .sort(function(a,b){return a[1]-b[1];}).map(function(x){return x[0];});
+}
 function startRound(type){
-  var p=shuffle(pool().slice()),list=[];
-  while(list.length<TOTAL){p.forEach(function(w){if(list.length<TOTAL&&(!list.length||list[list.length-1][0]!==w[0]))list.push(w);});p=shuffle(p);}
-  var types=['build','order','missing','first','read'];
-  R={type:type,qs:list.map(function(w,i){return buildQ(type==='mix'?types[i%5]:type,w);}),i:0,score:0,res:[],fb:'',fbc:''};
-  if(type==='mix')shuffle(R.qs);
+  var p=ranked(pool());
+  if(type==='sentence'){
+    p=p.filter(function(w){return SENT[w[0]];});
+    if(p.length<TOTAL)p=p.concat(ranked(WORDS.filter(function(w){return SENT[w[0]]&&p.indexOf(w)<0;})));
+  }
+  var list=p.slice(0,TOTAL);
+  while(list.length<TOTAL){shuffle(p.slice()).forEach(function(w){if(list.length<TOTAL&&list[list.length-1][0]!==w[0])list.push(w);});}
+  shuffle(list);
+  var types=['build','order','missing','first','read','last','spell','sentence'];
+  var off=rnd(0,types.length-1);
+  R={type:type,qs:list.map(function(w,i){var t=type==='mix'?types[(i+off)%types.length]:type;if(t==='sentence'&&!SENT[w[0]])t='spell';return buildQ(t,w);}),i:0,score:0,res:[],fb:'',fbc:''};
   view='game';render();
 }
 
@@ -349,6 +417,10 @@ function tw(w){return S.tashkeel?w[1]:w[0];}
 function gameName(t){for(var i=0;i<GAMES.length;i++)if(GAMES[i][0]===t)return GAMES[i][1];return '';}
 function homeHTML(){
   var h='<h1 class="hello">هيا نركّب الكلمات</h1><p class="lead">اختر المستوى والمجموعة، ثم اختر لعبة. في كل جولة عشر كلمات.</p>';
+  var got=WORDS.filter(function(w){return S.master[w[0]];}).length,pc=Math.round(got/WORDS.length*100);
+  var rank=pc>=90?'بطل الكلمات':pc>=60?'قارئ ماهر':pc>=30?'قارئ نشيط':'قارئ مبتدئ';
+  var lv=WORDS.filter(function(w){return String(w[2])===S.level;}),lg=lv.filter(function(w){return S.master[w[0]];}).length;
+  h+='<section class="panel journey"><b>'+rank+'</b><span>أتقنت '+got+' من '+WORDS.length+' كلمة</span><div class="jbar"><i style="width:'+pc+'%"></i></div>'+(lv.length&&lg>=lv.length*.8&&(S.level==='1'||S.level==='2')?'<span>أتقنت معظم هذا المستوى، جرّب المستوى التالي.</span>':'')+'</section>';
   h+='<section class="panel"><div class="row"><span class="lbl">المستوى</span>'+LEVELS.map(function(l){return '<button class="chip" type="button" data-level="'+l[0]+'" aria-pressed="'+(S.level===l[0])+'">'+l[1]+'</button>';}).join('')+'</div>'+
     '<div class="row"><span class="lbl">المجموعة</span>'+CATS.filter(function(c){return c[0]!=='mine'||MINE.length>=4;}).map(function(c){return '<button class="chip" type="button" data-cat="'+c[0]+'" aria-pressed="'+(S.cat===c[0])+'">'+c[1]+'</button>';}).join('')+'</div>'+
     '<div class="row"><span class="lbl">خيارات</span><button class="chip" type="button" data-opt="tashkeel" aria-pressed="'+S.tashkeel+'">التشكيل</button><button class="chip" type="button" data-opt="fx" aria-pressed="'+S.fx+'">أصوات اللعب</button><button class="chip" type="button" data-opt="names" aria-pressed="'+S.names+'">نطق أسماء الحروف</button></div></section>';
@@ -369,6 +441,7 @@ function slotsHTML(q){
   var h='<div class="slots" style="--n:'+(q.firstOnly?Math.max(3,q.L.length):q.L.length)+'" id="slots">';
   var n=q.firstOnly?1:q.L.length;
   for(var i=0;i<n;i++){
+    if(q.type==='last'&&q.fixed[i]===''){h+='<span class="slot fixed">'+(q.done?q.L[i]:'')+'</span>';continue;}
     if(q.fixed[i]!=null){h+='<span class="slot fixed" aria-label="'+q.fixed[i]+'">'+q.fixed[i]+'</span>';continue;}
     var t=q.placed[i],cls='slot'+(q.done?' ok':'')+(q.bad.indexOf(i)>=0?' bad':'');
     h+='<span class="'+cls+'" data-slot="'+i+'">'+(t!=null?tileHTML(q.tiles[t]):'')+'</span>';
@@ -382,17 +455,23 @@ function gameHTML(){
   var pr='';for(var i=0;i<TOTAL;i++)pr+='<i class="seg'+(R.res[i]?' '+R.res[i]:'')+(i===R.i?' cur':'')+'"></i>';
   h+='<div class="bar"><b>'+gameName(q.type)+'</b><span class="chip" aria-label="النتيجة">النجوم: '+R.score+'</span></div><div class="prog" aria-hidden="true">'+pr+'</div>';
   h+='<section class="qcard">';
-  if(q.type==='read'){
+  if(q.words){
+    var sp=q.type==='spell';
+    h+='<p class="instr">'+(sp?'أي كلمة تدل على الصورة وكُتبت صحيحاً؟':'أكمل الجملة')+'</p>'+
+      (sp?'<div class="picwrap"><div class="pic">'+pic(q.w[0])+'</div><button class="say" type="button" data-act="say" aria-label="اسمع الكلمة">'+SAYICON+'</button></div>'
+         :'<p class="sentence">'+SENT[q.w[0]].replace(/(الـ|للـ|بالـ|)__/,function(m,pre){return q.done?(pre==='للـ'?'لل':pre.replace('ـ',''))+'<b>'+q.w[0]+'</b>':pre+'<b class="gap">؟</b>';})+'</p>')+
+      '<div class="wchoices">'+q.choices.map(function(c){return '<button class="wchoice'+(q.done&&c===q.w[0]?' ok':'')+'" type="button" data-choice="'+c+'"'+(q.bad.indexOf(c)>=0?' disabled':'')+'>'+c+'</button>';}).join('')+'</div>';
+  }else if(q.type==='read'){
     h+='<p class="instr">اقرأ الكلمة، ثم اضغط على صورتها</p><div class="picwrap"><div class="word">'+tw(q.w)+'</div><button class="say" type="button" data-act="say" aria-label="اسمع الكلمة">'+SAYICON+'</button></div>'+
       '<div class="choices">'+q.choices.map(function(c){return '<button class="choice'+(q.done&&c[0]===q.w[0]?' ok':'')+'" type="button" data-choice="'+c[0]+'" aria-label="'+c[0]+'"'+(q.bad.indexOf(c[0])>=0?' disabled':'')+'>'+pic(c[0])+'</button>';}).join('')+'</div>';
   }else{
-    instr=q.type==='build'?'اسحب الحروف إلى المربعات لتكتب اسم الصورة':q.type==='order'?'رتّب الحروف لتكوّن كلمة':q.type==='missing'?'ما الحرف الناقص؟':'بأي حرف تبدأ هذه الكلمة؟';
+    instr=q.type==='build'?'اسحب الحروف إلى المربعات لتكتب اسم الصورة':q.type==='order'?'رتّب الحروف لتكوّن كلمة':q.type==='missing'?'ما الحرف الناقص؟':q.type==='last'?'بأي حرف ينتهي اسم الصورة؟':'بأي حرف تبدأ هذه الكلمة؟';
     var showPic=q.type!=='order'||q.done;
     h+='<p class="instr">'+instr+'</p><div class="picwrap"><div class="pic'+(showPic?'':' mystery')+'">'+(showPic?pic(q.w[0]):'؟')+'</div><button class="say" type="button" data-act="say" aria-label="اسمع الكلمة">'+SAYICON+'</button></div>'+
       slotsHTML(q)+'<div class="preview" aria-live="polite">'+prevText(q)+'</div>';
   }
   h+='<div class="fb '+R.fbc+'" role="status">'+R.fb+'</div></section>';
-  if(q.type!=='read'){
+  if(q.type!=='read'&&!q.words){
     var inSlot={};q.placed.forEach(function(t){if(t!=null)inSlot[t]=1;});
     h+='<div class="tray" id="tray" aria-label="الحروف">'+q.tiles.filter(function(t){return !inSlot[t.id];}).map(tileHTML).join('')+'</div>';
   }
@@ -434,6 +513,7 @@ function finishQ(q){
   q.done=true;
   stat(q.w[0],'t');if(q.wrong)stat(q.w[0],'e');if(q.hinted)stat(q.w[0],'h');
   var first=!q.wrong&&!q.hinted;
+  if(first)S.master[q.w[0]]=1;
   R.res[R.i]=first?'ok':'bad';if(first)R.score++;
   R.fb=first?any(MSG_OK):'صحيح! الكلمة: '+q.w[0];R.fbc='ok';
   save();fx('ok');render();
@@ -466,7 +546,7 @@ function tapTile(id){
 }
 function hint(){
   var q=cur();if(q.done)return;q.hinted=true;
-  if(q.type==='read'){var wrong=q.choices.filter(function(c){return c[0]!==q.w[0]&&q.bad.indexOf(c[0])<0;});if(wrong.length>1){q.bad.push(wrong[0][0]);R.fb='أزلت لك صورة خاطئة.';R.fbc='';render();}return;}
+  if(q.type==='read'||q.words){var wrong=q.choices.map(function(c){return q.words?c:c[0];}).filter(function(c){return c!==q.w[0]&&q.bad.indexOf(c)<0;});if(wrong.length>1){q.bad.push(wrong[0]);R.fb='أزلت لك اختياراً خاطئاً.';R.fbc='';render();}return;}
   var open=q.firstOnly?[0]:q.open;
   for(var k=0;k<open.length;k++){
     var i=open[k],t=q.placed[i];
@@ -535,7 +615,7 @@ $('view').addEventListener('click',function(e){
   else if(a==='again')startRound(R.type);
   else if(a==='home'){view='home';resetArm=false;render();}
   else if(a==='parents'){view='parents';resetArm=false;render();}
-  else if(a==='reset'){if(resetArm){S.stats={};S.rounds=0;save();resetArm=false;toast('تم مسح البيانات');}else resetArm=true;render();}
+  else if(a==='reset'){if(resetArm){S.stats={};S.rounds=0;S.master={};save();resetArm=false;toast('تم مسح البيانات');}else resetArm=true;render();}
 });
 $('btnBack').addEventListener('click',function(){view='home';render();});
 
