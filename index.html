@@ -3,81 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10224a">
+<meta name="theme-color" content="#E3EBE2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14201D" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
-<title>مواقعي</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap">
+<title>أدواتي</title>
 <style>
-/* خط Sakkal Majalla يظهر على الأجهزة المثبّت عليها، وغيرها يعرض الخط الاحتياطي المشابه */
-@font-face{font-family:'MajallaLocal';src:local('Sakkal Majalla'),local('SakkalMajalla'),local('Majalla');size-adjust:118%}
-:root{
-  color-scheme:light;
-  --bg:#e7eaef; --card:#f8f9fb; --ink:#0f1e3d; --muted:#586379; --line:#d1d7e0;
-  --band-a:#0e1d40; --band-b:#1c3566; --band-ink:#f4f6fa; --band-muted:#b6c1d8;
-  --btn-bg:#10224a; --btn-fg:#f4f6fa; --focus:#10224a;
-  --shadow:0 1px 2px rgba(16,34,74,.08),0 10px 26px rgba(16,34,74,.08);
-  --font:'MajallaLocal','Sakkal Majalla','Noto Naskh Arabic','Amiri',serif;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#0c121e; --card:#151e32; --ink:#e8ecf4; --muted:#9aa5ba; --line:#25304a;
-    --band-a:#101c3a; --band-b:#1a2d57; --btn-bg:#dde4f3; --btn-fg:#0c121e; --focus:#a9c0ff;
-    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 26px rgba(0,0,0,.3); color-scheme:dark;
-  }
-}
+@font-face{font-family:'Readex Pro';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/readex-pro-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-089F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'Readex Pro';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/readex-pro-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-089F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'Readex Pro';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/readex-pro-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
+@font-face{font-family:'Readex Pro';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/readex-pro-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
+:root{color-scheme:light;--bg:#E3EBE2;--plate:#F6F3E9;--ink:#1E2E2A;--muted:#4A5B55;--green:#2F5D50;--water:#7FA8B5}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#14201D;--plate:#1F2E2A;--ink:#EAF0E8;--muted:#B3C2BB;--green:#A9D3C2;--water:#5E8C9B}}
 *{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:18px;line-height:1.7;
-  padding-bottom:calc(56px + env(safe-area-inset-bottom,0px));min-height:100vh;
-}
-.in{max-width:920px;margin-inline:auto}
-.band{
-  background:linear-gradient(160deg,var(--band-a),var(--band-b));color:var(--band-ink);
-  padding-top:calc(44px + env(safe-area-inset-top,0px));padding-bottom:40px;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
-}
-.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 16px}
-h1{font:700 clamp(36px,8vw,54px)/1.4 var(--font);margin:0;letter-spacing:0}
-.lead{margin:6px 0 0;color:var(--band-muted);max-width:50ch;font-size:18px}
-.chip{display:inline-flex;align-items:center;background:transparent;border:1.5px solid rgba(244,246,250,.4);color:var(--band-ink);border-radius:999px;padding:6px 18px;font:500 15px/1.2 var(--font);min-height:44px;cursor:pointer}
-.chip:hover{background:rgba(244,246,250,.12)}
-.main{padding:26px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
-.status{margin:0 0 18px;color:var(--muted);min-height:1.7em;font-size:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
-a.card{
-  display:flex;flex-direction:column;gap:10px;min-width:0;padding:20px;border-radius:20px;text-decoration:none;
-  background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow);
-  transition:transform .15s,box-shadow .15s;
-}
-a.card:hover{transform:translateY(-3px)}
-a.card:active{transform:translateY(0)}
-a.card:focus-visible,.chip:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-.ico{width:60px;height:60px;border-radius:15px;display:block;object-fit:cover}
-.ico.ph{display:grid;place-items:center;color:#f4f6fa;font:700 30px/1 var(--font)}
-.ttl{font:700 22px/1.55 var(--font);overflow-wrap:anywhere}
-.dsc{color:var(--muted);font-size:16px;line-height:1.7;overflow-wrap:anywhere}
-.go{margin-top:auto;align-self:flex-start;background:var(--btn-bg);color:var(--btn-fg);border-radius:999px;padding:4px 20px;font:600 15px/1.7 var(--font)}
-.empty{background:var(--card);border:1px dashed var(--line);border-radius:20px;padding:22px;color:var(--muted)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:'Readex Pro',system-ui,sans-serif;line-height:1.6;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+header,main,footer{max-width:860px;margin-inline:auto;padding-inline:20px}
+header{padding-top:36px;padding-bottom:20px}
+h1{margin:0;font-size:clamp(40px,10vw,52px);font-weight:600;color:var(--green);line-height:1.5}
+header p{margin:4px 0 0;font-size:18px}
+.status{margin:0 0 8px;color:var(--muted);font-size:16px}
+.status:empty{margin:0}
+.trail{position:relative;display:flex;flex-direction:column;gap:12px}
+.trail>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stop{position:relative;display:flex;align-items:center;gap:14px;width:min(100%,430px);min-height:92px;color:inherit;text-decoration:none;align-self:flex-start}
+.stop:nth-of-type(even){align-self:flex-end;flex-direction:row-reverse}
+.well{width:78px;height:78px;flex:none;display:flex;align-items:center;justify-content:center;color:#F6F3E9;font-size:28px;font-weight:600;border-radius:50%/60% 60% 40% 40%;border:5px solid var(--plate)}
+.c0{background:#2F5D50}.c1{background:#41707F}.c2{background:#7A5F37}.c3{background:#4E6A49}
+.plate{flex:1;min-width:0;background:var(--plate);padding:14px 22px;border-radius:40px 12px 40px 12px;overflow-wrap:anywhere;transition:transform .15s}
+.stop:hover .plate{transform:translateY(-2px)}
+.stop:focus-visible,button:focus-visible{outline:3px solid var(--green);outline-offset:4px;border-radius:16px}
+.ttl{display:block;font-size:20px;font-weight:600;line-height:1.5}
+.dsc{display:block;font-size:15px;color:var(--muted)}
+.empty{position:relative;background:var(--plate);padding:22px;border-radius:40px 12px 40px 12px}
+footer{padding-block:32px 40px;text-align:center}
+button{font:400 16px 'Readex Pro',system-ui,sans-serif;color:var(--green);background:transparent;border:2px solid var(--water);border-radius:999px;min-height:44px;padding:6px 22px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="band">
-  <div class="in head">
-    <div>
-      <h1>مواقعي</h1>
-      <p class="lead">كل موقع هنا له غرض محدد. تظهر المواقع الجديدة تلقائياً بعد نشرها.</p>
-    </div>
-    <button class="chip" id="btnRef" type="button">تحديث القائمة</button>
-  </div>
+<header>
+  <h1>أدواتي</h1>
+  <p><span id="today"></span>اختر محطتك.</p>
 </header>
-<main class="main">
-  <div class="in">
-    <p class="status" id="status" role="status" aria-live="polite"></p>
-    <div class="grid" id="grid"></div>
-  </div>
+<main>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+  <nav class="trail" id="grid" aria-label="أدواتي"></nav>
 </main>
+<footer><button id="btnRef" type="button">تحديث القائمة</button></footer>
 <script>
 (function(){
 'use strict';
@@ -87,7 +60,9 @@ var HOME_REPO=(USER+'.github.io').toLowerCase();
 var ONLY_TOPIC='';            /* اكتب وسماً مثل mysite لتعرض المستودعات التي تحمل هذا الوسم فقط */
 var EXTRA=[{folder:'percentage-calculator'},{folder:'date-converter'},{folder:'unit-converter'},{folder:'prayer-times'},{folder:'word-builder'},{folder:'math-puzzles'},{folder:'timers'},{folder:'draw-wheel'}];                 /* مواقع تقع داخل مجلدات هذا المستودع نفسه، مثل: [{folder:'math-puzzles'}] */
 var TTL=3600000, KEY='sites-home-cache-v1';
-var COLORS=['#1f3a68','#4a5a78','#2c4a7c','#5b6b86','#243b5e','#3d4f70'];
+/* شعار ووصف كل أداة معروفة، وأي موقع جديد يظهر بأول حرف من اسمه */
+var KNOWN={"date-converter": {"title": "محوّل التاريخ الهجري والميلادي", "desc": "التحويل مع تقويم شهري وحساب العمر", "icon": "<svg width=\"40\" height=\"40\" focusable=\"false\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"6\" y=\"10\" width=\"36\" height=\"32\" rx=\"7\"/><path d=\"M6 19h36M15 5v9M33 5v9\"/><path d=\"M28 24a7.500 7.500 0 1 0 4 12a9 9 0 0 1-4-12z\"/></svg>"}, "prayer-times": {"title": "مواقيت الصلاة", "desc": "اليوم والأسبوع والشهر واتجاه القبلة", "icon": "<svg width=\"40\" height=\"40\" focusable=\"false\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 42V27c0-7 7-9 11-15c4 6 11 8 11 15v15\"/><path d=\"M20 12V6M38 42V14l-2-5-2 5M5 42h38M16 42v-7a4 4 0 0 1 8 0v7\"/></svg>"}, "unit-converter": {"title": "محوّل الوحدات", "desc": "الطول والوزن والحرارة والعملات", "icon": "<svg width=\"40\" height=\"40\" focusable=\"false\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"16\" width=\"40\" height=\"17\" rx=\"4\" transform=\"rotate(-35 24 24.500)\"/><path d=\"M14 27l4 5M20 23l2.500 3.500M25 19l4 5M31 15l2.500 3.500\"/></svg>"}, "percentage-calculator": {"title": "حاسبة النسبة المئوية", "desc": "الزيادة والنقصان والخصم والضريبة", "icon": "<svg width=\"40\" height=\"40\" focusable=\"false\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M36 10L12 38\"/><circle cx=\"14\" cy=\"15\" r=\"6.500\"/><circle cx=\"34\" cy=\"33\" r=\"6.500\"/></svg>"}, "timers": {"title": "المؤقت والعدّ", "desc": "مؤقتات وساعة إيقاف ومؤقت تركيز", "icon": "<svg width=\"40\" height=\"40\" focusable=\"false\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"24\" cy=\"27\" r=\"16\"/><path d=\"M24 27V18M19 5h10M24 5v6M37 13l3-3\"/></svg>"}, "draw-wheel": {"title": "عجلة القرعة", "desc": "اختيار فائز وتقسيم الفرق", "icon": "<svg width=\"40\" height=\"40\" focusable=\"false\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"24\" cy=\"27\" r=\"17\"/><path d=\"M24 10v34M7 27h34M12 15l24 24M36 15L12 39\"/><path d=\"M19 4h10l-5 9z\" fill=\"currentColor\"/></svg>"}, "word-builder": {"title": "تركيب الكلمات", "desc": "ألعاب عربية للأطفال", "icon": "<svg width=\"40\" height=\"40\" focusable=\"false\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"20\" width=\"19\" height=\"19\" rx=\"4\"/><rect x=\"25\" y=\"9\" width=\"19\" height=\"19\" rx=\"4\"/><text x=\"13.500\" y=\"34\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"currentColor\" stroke=\"none\">أ</text><text x=\"34.500\" y=\"23\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"currentColor\" stroke=\"none\">ب</text></svg>"}, "math-puzzles": {"title": "ألغاز الأرقام", "desc": "الجمع والطرح والضرب والقسمة", "icon": "<svg width=\"40\" height=\"40\" focusable=\"false\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 15h10c-3-10 13-10 10 0h12v10c-10-3-10 13 0 10v8H8z\"/><path d=\"M15 29h12M21 23v12\"/></svg>"}};
+var ORDER=Object.keys(KNOWN);
 
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -119,36 +94,32 @@ function build(){
       return Promise.all(list.map(enrich));
     });
 }
+function rank(s){var i=ORDER.indexOf(s.folder);return i<0?ORDER.length:i;}
 function show(items,msg){
   var g=$('grid');
-  $('status').textContent=msg||(items.length?(items.length===1?'موقع واحد':items.length+' مواقع'):'');
-  if(!items.length){
-    g.innerHTML='<div class="empty">لا توجد مواقع منشورة بعد. أنشئ مستودعاً عاماً، وفعّل فيه GitHub Pages، وستظهر هنا بطاقته تلقائياً.</div>';
-    return;
-  }
-  g.innerHTML=items.map(function(s,i){
-    var href=encodeURIComponent(s.folder)+'/';
-    return '<a class="card" href="'+href+'"><img class="ico" src="'+href+'apple-touch-icon.png" alt="" width="60" height="60" loading="lazy" data-i="'+i+'">'+
-      '<span class="ttl">'+esc(s.title)+'</span>'+(s.desc?'<span class="dsc">'+esc(s.desc)+'</span>':'')+'<span class="go">افتح الموقع</span></a>';
-  }).join('');
-  Array.prototype.forEach.call(g.querySelectorAll('img.ico'),function(img){
-    img.addEventListener('error',function(){
-      var s=items[+img.dataset.i],ph=document.createElement('span');
-      ph.className='ico ph';ph.style.background=COLORS[+img.dataset.i%COLORS.length];
-      ph.textContent=(s.title||'?').charAt(0);ph.setAttribute('aria-hidden','true');
-      img.replaceWith(ph);
-    },{once:true});
-  });
+  $('status').textContent=msg||'';
+  if(!items.length){g.innerHTML='<div class="empty">لا توجد مواقع منشورة بعد. أنشئ مستودعاً عاماً، وفعّل فيه GitHub Pages، وستظهر هنا محطته تلقائياً.</div>';return;}
+  items=items.slice().sort(function(a,b){return rank(a)-rank(b);});
+  var n=items.length,h=100/n,px=80,py=h/2,d='M80 '+py;
+  for(var i=1;i<n;i++){var x=i%2?20:80,y=(i+.5)*h;d+=' C'+px+' '+(py+h*.85)+' '+x+' '+(y-h*.85)+' '+x+' '+y;px=x;py=y;}
+  g.innerHTML='<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="'+d+'" fill="none" stroke="var(--water)" stroke-width="10" stroke-linecap="round" opacity=".38" vector-effect="non-scaling-stroke"/></svg>'+
+    items.map(function(s,i){
+      var k=Object.prototype.hasOwnProperty.call(KNOWN,s.folder)?KNOWN[s.folder]:null;
+      var title=k?k.title:s.title,desc=k?k.desc:s.desc;
+      return '<a class="stop" href="'+encodeURIComponent(s.folder)+'/"><span class="well c'+(i%4)+'" aria-hidden="true">'+(k?k.icon:esc(title.charAt(0)))+'</span>'+
+        '<span class="plate"><span class="ttl">'+esc(title)+'</span>'+(desc?'<span class="dsc">'+esc(desc)+'</span>':'')+'</span></a>';
+    }).join('');
 }
 function load(force){
   var c=readCache();
   if(c&&!force&&Date.now()-c.t<TTL){show(c.items);return;}
-  if(c)show(c.items,'جارٍ تحديث القائمة...');else{$('grid').innerHTML='';$('status').textContent='جارٍ جلب المواقع...';}
+  if(c)show(c.items,'جارٍ تحديث القائمة...');else show(EXTRA.map(function(e){return {folder:e.folder,title:e.folder,desc:''};}),'جارٍ تحديث القائمة...');
   build().then(function(items){writeCache(items);show(items);}).catch(function(){
     if(c)show(c.items,'تعذّر التحديث الآن، وهذه آخر قائمة محفوظة.');
-    else{$('grid').innerHTML='';$('status').textContent='تعذّر جلب قائمة المواقع من GitHub. حاول بعد قليل.';}
+    else show(EXTRA.map(function(e){return {folder:e.folder,title:e.folder,desc:''};}),'تعذّر تحديث القائمة من GitHub الآن، وتظهر هنا الأدوات الأساسية.');
   });
 }
+try{$('today').textContent=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date())+'. ';}catch(e){}
 $('btnRef').addEventListener('click',function(){load(true);});
 load(false);
 })();
