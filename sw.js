@@ -1,5 +1,5 @@
 /* الشبكة أولاً: تظهر أحدث نسخة عند الاتصال، والنسخة المحفوظة تُستخدم دون إنترنت فقط */
-var CACHE='adawati-v4';
+var CACHE='adawati-v5';
 var FILES=["./", "app.js", "theme.css", "manifest.webmanifest", "apple-touch-icon.png", "fonts/thmanyah-serif-display-300.woff2", "fonts/thmanyah-serif-display-400.woff2", "fonts/thmanyah-serif-display-500.woff2", "fonts/thmanyah-serif-display-700.woff2", "fonts/thmanyah-serif-display-900.woff2", "tasbih/", "tasbih/apple-touch-icon.png", "baloot/", "baloot/apple-touch-icon.png", "date-converter/", "date-converter/apple-touch-icon.png", "prayer-times/", "prayer-times/apple-touch-icon.png", "unit-converter/", "unit-converter/apple-touch-icon.png", "percentage-calculator/", "percentage-calculator/apple-touch-icon.png", "timers/", "timers/apple-touch-icon.png", "draw-wheel/", "draw-wheel/apple-touch-icon.png", "word-builder/", "word-builder/apple-touch-icon.png", "math-puzzles/", "math-puzzles/apple-touch-icon.png"];
 var URLS=FILES.map(function(f){return new URL(f,self.registration.scope).href;});
 self.addEventListener('install',function(e){
