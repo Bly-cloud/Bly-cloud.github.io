@@ -1,10 +1,11 @@
 /* الهوية الموحدة لجميع الأدوات */
-@font-face{font-family:'Readex Tool';font-weight:400 500;font-display:swap;size-adjust:92%;src:url(fonts/readex-pro-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-089F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}
-@font-face{font-family:'Readex Tool';font-weight:600 800;font-display:swap;size-adjust:92%;src:url(fonts/readex-pro-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-089F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}
-@font-face{font-family:'Readex Tool';font-weight:400 500;font-display:swap;size-adjust:92%;src:url(fonts/readex-pro-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
-@font-face{font-family:'Readex Tool';font-weight:600 800;font-display:swap;size-adjust:92%;src:url(fonts/readex-pro-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
+@font-face{font-family:'Thmanyah';font-weight:300;font-display:swap;src:url(fonts/thmanyah-serif-display-300.woff2) format('woff2')}
+@font-face{font-family:'Thmanyah';font-weight:400;font-display:swap;src:url(fonts/thmanyah-serif-display-400.woff2) format('woff2')}
+@font-face{font-family:'Thmanyah';font-weight:500;font-display:swap;src:url(fonts/thmanyah-serif-display-500.woff2) format('woff2')}
+@font-face{font-family:'Thmanyah';font-weight:700;font-display:swap;src:url(fonts/thmanyah-serif-display-700.woff2) format('woff2')}
+@font-face{font-family:'Thmanyah';font-weight:900;font-display:swap;src:url(fonts/thmanyah-serif-display-900.woff2) format('woff2')}
 :root{
-  --font:'Readex Tool',system-ui,sans-serif;--font-display:var(--font);--font-body:var(--font);
+  --font:'Thmanyah',system-ui,serif;--font-display:var(--font);--font-body:var(--font);
   --bg:#E3EBE2;--paper:#E3EBE2;--card:#F6F3E9;--soft:#ECEDE2;--pic:#F4F6EF;--ink:#1E2E2A;--muted:#4A5B55;--line:#CAD6CA;
   --band-a:#2F5D50;--band-b:#2F5D50;--band-ink:#F6F3E9;--band-muted:#D5E3DB;
   --sel-bg:#2F5D50;--sel-fg:#F6F3E9;--accent:#2F5D50;--accent-t:#DAE7DE;--focus:#2F5D50;--btn:#2F5D50;--btn-fg:#F6F3E9;

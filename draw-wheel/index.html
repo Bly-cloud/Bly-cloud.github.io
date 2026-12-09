@@ -342,7 +342,7 @@ function draw(){
       var fs=Math.max(9,Math.min(size/17,arc*(numbers?.7:.55)));
       ctx.save();ctx.translate(c,c);ctx.rotate(s+a/2);
       ctx.fillStyle=textOn(col);ctx.textBaseline='middle';ctx.textAlign='right';
-      ctx.font='700 '+fs+'px '+(numbers?'system-ui,sans-serif':"'Readex Tool',system-ui,sans-serif");
+      ctx.font='700 '+fs+'px '+(numbers?'system-ui,sans-serif':"'Thmanyah',system-ui,serif");
       ctx.direction=numbers?'ltr':'rtl';
       ctx.fillText(numbers?dz(i+1):fit(shown[i],r*.66),r-10,0);
       ctx.restore();
@@ -648,7 +648,7 @@ if(document.fonts){
   if(document.fonts.load)document.fonts.load("700 20px 'Noto Naskh Arabic'",'اسم').then(draw,function(){});
   if(document.fonts.ready)document.fonts.ready.then(draw);
 }
-if(document.fonts&&document.fonts.load)document.fonts.load("700 20px 'Readex Tool'","ابجد").then(function(){draw();});
+if(document.fonts&&document.fonts.load)document.fonts.load("700 20px 'Thmanyah'","ابجد").then(function(){draw();});
 $('nameAdd').addEventListener('click',function(){addNames($('nameIn').value);$('nameIn').focus();});
 $('nameIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addNames(this.value);}});
 $('nameIn').addEventListener('paste',function(e){var t=(e.clipboardData||window.clipboardData).getData('text');if(/\n/.test(t)){e.preventDefault();addNames(t);}});
