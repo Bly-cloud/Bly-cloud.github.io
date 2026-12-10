@@ -24,6 +24,17 @@ button{cursor:pointer}
 .chip[aria-pressed=true],.pill[aria-pressed=true],.chip[aria-selected=true]{background:var(--sel-bg);color:var(--sel-fg);border-color:var(--sel-bg)}
 .btn.pri{background:var(--btn);color:var(--btn-fg);border-color:var(--btn)}
 .btn:disabled,.pill:disabled{opacity:.45;cursor:default}
+.qrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.qb{background:var(--soft);border-radius:14px;padding:12px 8px;text-align:center;font-size:15px}
+.qb.good{background:#3F8F54;color:#fff}
+.tk{background:var(--card);border-radius:16px;margin-bottom:10px;overflow:hidden}
+.tkh{display:flex;justify-content:space-between;align-items:center;background:var(--soft);padding:7px 12px;font-size:14px}
+.tkc{display:flex;justify-content:center;direction:ltr;padding:12px 8px 8px}
+.tkcd{width:21%;max-width:78px;margin:0 -2.5%;position:relative;text-align:center}
+.tkcd:nth-child(odd){transform:rotate(-2deg)}.tkcd:nth-child(even){transform:rotate(2deg) translateY(2px)}
+.tkcd i{display:block;font:normal 11px/1.3 var(--font);color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tkcd.win .cd{box-shadow:0 0 0 3px var(--accent)}
+.tkcd.ill .cd{box-shadow:0 0 0 3px var(--red)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
 section{margin-top:14px}
 .card{background:var(--card);border-radius:36px 12px 36px 12px;padding:14px 16px}
@@ -60,11 +71,11 @@ input.f.n{width:100px;text-align:center}
 .fc .su.s1{color:#B3402F}.fc .su.s2{color:#4A86D2}.fc .su.s3{color:#3A9B63}.fc .su.s0{color:inherit}
 .mid{display:grid;grid-template-columns:62px 1fr 62px;gap:4px;align-items:center}
 .trick{position:relative;height:190px}
-.slot{position:absolute;width:54px}
-.slot.p0{bottom:0;left:50%;margin-left:-27px}.slot.p2{top:0;left:50%;margin-left:-27px}
-.slot.p1{right:2%;top:50%;margin-top:-38px}.slot.p3{left:2%;top:50%;margin-top:-38px}
+.slot{position:absolute;width:58px;left:50%;top:50%}
+.slot.p0{transform:translate(-50%,-2%) rotate(-3deg)}.slot.p2{transform:translate(-50%,-98%) rotate(3deg)}
+.slot.p1{transform:translate(-2%,-62%) rotate(9deg)}.slot.p3{transform:translate(-98%,-62%) rotate(-9deg)}
 .floor{position:absolute;left:50%;top:50%;width:58px;margin:-41px 0 0 -29px}
-@media (min-width:480px){.slot{width:64px}.slot.p0{margin-left:-32px}.slot.p2{margin-left:-32px}.slot.p1,.slot.p3{margin-top:-45px}.trick{height:215px}.floor{width:66px;margin:-46px 0 0 -33px}}
+@media (min-width:480px){.slot{width:72px}.trick{height:215px}.floor{width:66px;margin:-46px 0 0 -33px}}
 .cd{position:relative;width:100%;aspect-ratio:5/7;border:1.5px solid #B9C2B8;border-radius:7px;background:#FBF9F1;color:#1E2E2A;padding:0;font:700 16px/1 var(--font);display:block;direction:ltr;overflow:hidden;container-type:inline-size}
 .cd.s1,.cd.s2{color:#B3402F}
 .fc .cd.s2{color:#2D63B0}.fc .cd.s3{color:#2B7A4B}
@@ -157,6 +168,7 @@ details.rules p,details.rules li{font-size:15px;margin:4px 0}
 <main class="pad"><div class="in">
   <div class="tabs" id="tabs" role="tablist" aria-label="الأقسام">
     <button class="chip" type="button" role="tab" data-t="game">اللعبة</button>
+    <button class="chip" type="button" role="tab" data-t="hist">الأكلات</button>
     <button class="chip" type="button" role="tab" data-t="calc">الحاسبة</button>
     <button class="chip" type="button" role="tab" data-t="set">الإعدادات</button>
   </div>
@@ -297,7 +309,7 @@ function startRound(){
   for(var k=0;k<4;k++)G.hands[(G.dealer+1+k)%4]=d.slice(k*5,k*5+5);
   G.floor=d[20];G.rest=d.slice(21);
   G.trick=[];G.trickNo=0;G.taken=[0,0];G.tricksWon=[0,0];G.pl=Array.apply(null,Array(32)).map(function(){return 0;});
-  G.sig=[[],[],[],[]];G.sigC=[0,0,0,0];G.bub=['','','',''];G.ovr=[];G.ovrTaken=false;G.projInfo=[];G.dbl=1;G.qahwa=false;G.decl=[];G.ann=['','','',''];G.void=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];G.bal=[0,0];G.balHalf=-1;G.projGP=[0,0];G.projTxt='';
+  G.hist=[];G.ilK='';G.sig=[[],[],[],[]];G.sigC=[0,0,0,0];G.bub=['','','',''];G.ovr=[];G.ovrTaken=false;G.projInfo=[];G.dbl=1;G.qahwa=false;G.decl=[];G.ann=['','','',''];G.void=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];G.bal=[0,0];G.balHalf=-1;G.projGP=[0,0];G.projTxt='';
   G.phase='bid';G.msg='الورقة المكشوفة على الطاولة. من يشتري؟';
   G.hands.forEach(function(h){h.sort(function(a,b){return a-b;});});
   after();
@@ -393,13 +405,14 @@ function playCard(seat,c,force){
   var h=G.hands[seat];h.splice(h.indexOf(c),1);G.pl[c]=1;
   if(G.trick.length){var led=su(G.trick[0].c);if(su(c)!==led)G.void[seat][led]=1;}
   if(G.trick.length){var l0=su(G.trick[0].c),x0=su(c);if(x0!==l0&&!(G.mode==='hokm'&&x0===G.trump)){if(!G.sig){G.sig=[[],[],[],[]];G.sigC=[0,0,0,0];}G.sig[seat].push({s:x0,r:rk(c),led:l0});}}
-  G.trick.push({s:seat,c:c});
+  G.trick.push({s:seat,c:c,ill:ill?1:0});
   if(G.mode==='hokm'&&seat===G.balSeat&&su(c)===G.trump&&(rk(c)===5||rk(c)===6)){
     if(G.balHalf===seat){G.bal[tm(seat)]=1;G.msg='بلوت من '+nm(seat);G.ann[seat]=(G.ann[seat]?G.ann[seat]+'، ':'')+'بلوت';}else G.balHalf=seat;
   }
   if(ill){
     var opp=[0,1,2,3].filter(function(x){return tm(x)!==tm(seat);}),cat=-1;
     opp.forEach(function(o){if(cat<0&&Math.random()<(CP[S.set.level]||.6))cat=o;});
+    if(cat>=0)G.ilK='ok';else if(!G.ilK)G.ilK='miss';
     if(cat>=0){G.msg=nm(cat)+': قاطع! لعبتَ ورقة غير نظامية فخسر فريقك الجولة';endRound(null,tm(seat));return true;}
   }
   if(G.trick.length===4){G.phase='trickEnd';}else G.turn=nx(seat);
@@ -409,7 +422,7 @@ function resolveTrick(){
   var G=S.G;if(G.phase!=='trickEnd')return;
   var w=winnerOf(G,G.trick),t=tm(w),p=0;
   G.trick.forEach(function(x){p+=pt(G,x.c);});
-  G.taken[t]+=p;G.tricksWon[t]++;G.lastTrick=G.trick;G.trick=[];
+  G.taken[t]+=p;G.tricksWon[t]++;G.lastTrick=G.trick;if(!G.hist)G.hist=[];G.hist.push({w:w,t:G.trick.map(function(x){return {s:x.s,c:x.c,ill:x.ill?1:0};})});G.trick=[];
   if(G.trickNo===0)resolveProjects();
   G.trickNo++;
   if(G.trickNo===8){G.taken[t]+=10;endRound(w);return;}
@@ -608,7 +621,7 @@ function renderView(){
   $('btnDig').textContent='الأرقام: '+(S.digits==='ar'?'٣ ٢ ١':'1 2 3');
   Array.prototype.forEach.call(document.querySelectorAll('#tabs [data-t]'),function(b){b.setAttribute('aria-selected',String(b.dataset.t===S.tab));});
   $('view').className='cs-'+S.set.cs+' rw-'+S.set.rows+(S.set.col==='four'?' fc':'');
-  $('view').innerHTML=S.tab==='game'?gameHTML():S.tab==='calc'?calcHTML():setHTML();
+  $('view').innerHTML=S.tab==='game'?gameHTML():S.tab==='hist'?histHTML():S.tab==='calc'?calcHTML():setHTML();
 }
 function render(){if(S.tab==='game')renderView();}
 function scoreStrip(a,b,wa,wb){
@@ -639,6 +652,22 @@ function gameHTML(){
   h+=ctlHTML(G)+'</section>';
   if(G.last)h+=summaryHTML(G);
   return h;
+}
+function histHTML(){
+  var G=S.G;
+  if(!G||G.phase==='idle'||!G.mode)return '<section class="card"><h2>الأكلات</h2><p>تظهر هنا أكلات الجولة بعد أن تبدأ اللعب.</p></section>';
+  var list=(G.hist||[]).slice(),cur=G.trick&&G.trick.length?G.trick:null;
+  var any=list.some(function(e){return e.t.some(function(x){return x.ill;});})||(cur&&cur.some(function(x){return x.ill;}));
+  var h='<section><div class="qrow"><div class="qb">نوع القيد: <b>'+(any?'قاطع':'لا يوجد')+'</b></div><div class="qb'+(G.ilK==='ok'?' good':'')+'">نتيجة القيد: <b>'+(!any?'لا يوجد':G.ilK==='ok'?'صحيح':'لم يُكتشف')+'</b></div></div>';
+  function box(n,t,w,live){
+    var x='<div class="tk"><div class="tkh"><b>الأكلة '+dz(n)+'</b>'+(w>=0?'<span>أخذها '+esc(nm(w))+'</span>':'<span>جارية</span>')+'</div><div class="tkc">';
+    t.forEach(function(e){x+='<div class="tkcd'+(e.s===w?' win':'')+(e.ill?' ill':'')+'">'+faceHTML(e.c)+'<i>'+esc(nm(e.s))+'</i></div>';});
+    return x+'</div></div>';
+  }
+  list.forEach(function(e,i){h+=box(i+1,e.t,e.w);});
+  if(cur)h+=box(list.length+1,cur,cur.length===4?winnerOf(G,cur):-1);
+  if(!list.length&&!cur)h+='<p class="msg">لم تُلعب أي أكلة بعد.</p>';
+  return h+'</section>';
 }
 function pjName(q){
   var cards=[];
@@ -886,7 +915,7 @@ function load(){
   try{
     var o=JSON.parse(localStorage.getItem(KEY)||'{}');
     if(o.digits==='en')S.digits='en';
-    if(['game','calc','set'].indexOf(o.tab)>=0)S.tab=o.tab;
+    if(['game','hist','calc','set'].indexOf(o.tab)>=0)S.tab=o.tab;
     var s=o.set||{};
     S.set.target=ni(s.target,20,1000,152);
     if(s.tie==='split')S.set.tie='split';
@@ -911,7 +940,7 @@ function load(){
       if(Array.isArray(g.pj)&&g.pj.length===2)for(var t=0;t<2;t++)for(var k=0;k<4;k++)f.pj[t][k]=ni(g.pj[t]&&g.pj[t][k],0,9,0);
       if(Array.isArray(g.bal))f.bal=[g.bal[0]?1:0,g.bal[1]?1:0];S.calc.f=f;}
     if(o.stats)Object.keys(S.stats).forEach(function(k){S.stats[k]=ni(o.stats[k],0,1e6,0);});
-    if(validG(o.G)){S.G=o.G;var g0=S.G;if(!g0.decl)g0.decl=[];if(!g0.ann)g0.ann=['','','',''];if(!g0.bub)g0.bub=['','','',''];if(!g0.bids)g0.bids=[];if(!g0.dbl)g0.dbl=1;if(g0.qwin==null)g0.qwin=-1;}
+    if(validG(o.G)){S.G=o.G;var g0=S.G;if(!g0.decl)g0.decl=[];if(!g0.hist)g0.hist=[];if(!g0.ann)g0.ann=['','','',''];if(!g0.bub)g0.bub=['','','',''];if(!g0.bids)g0.bids=[];if(!g0.dbl)g0.dbl=1;if(g0.qwin==null)g0.qwin=-1;}
   }catch(e){}
 }
 load();
