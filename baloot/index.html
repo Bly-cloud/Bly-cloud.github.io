@@ -70,15 +70,15 @@ input.f.n{width:100px;text-align:center}
 .sr{color:var(--red)}
 .fc .su.s1{color:#B3402F}.fc .su.s2{color:#4A86D2}.fc .su.s3{color:#3A9B63}.fc .su.s0{color:inherit}
 .mid{display:grid;grid-template-columns:62px 1fr 62px;gap:4px;align-items:center}
-.trick{position:relative;height:190px}
-.trick{--w:62px}
+.trick{position:relative;height:215px}
+.trick{--w:74px}
 .slot{position:absolute;width:var(--w);left:50%;top:50%;margin:calc(var(--w)*-.7) 0 0 calc(var(--w)*-.5)}
 .slot.p0{transform:translate(0,calc(var(--w)*.62)) rotate(-4deg)}
 .slot.p2{transform:translate(0,calc(var(--w)*-.62)) rotate(176deg)}
 .slot.p1{transform:translate(calc(var(--w)*.72),calc(var(--w)*-.05)) rotate(-84deg)}
 .slot.p3{transform:translate(calc(var(--w)*-.72),calc(var(--w)*-.05)) rotate(84deg)}
 .floor{position:absolute;left:50%;top:50%;width:58px;margin:-41px 0 0 -29px}
-@media (min-width:480px){.trick{--w:68px;height:215px}.floor{width:66px;margin:-46px 0 0 -33px}}
+@media (min-width:480px){.trick{--w:88px;height:250px}.floor{width:66px;margin:-46px 0 0 -33px}}
 .cd{position:relative;width:100%;aspect-ratio:5/7;border:1.5px solid #B9C2B8;border-radius:7px;background:#FBF9F1;color:#1E2E2A;padding:0;font:700 16px/1 var(--font);display:block;direction:ltr;overflow:hidden;container-type:inline-size}
 .cd.s1,.cd.s2{color:#B3402F}
 .fc .cd.s2{color:#2D63B0}.fc .cd.s3{color:#2B7A4B}
@@ -105,7 +105,8 @@ input.f.n{width:100px;text-align:center}
 .cs-xl .cd .ct b{display:block;font-size:72cqw}
 .cs-xl .cd .ct{gap:0}
 .cs-xl .cd .ct .su{width:56cqw;height:56cqw}
-.hand{display:flex;justify-content:center;direction:ltr;container-type:inline-size;padding:16px 12px 8px;--w:min(86px,calc((100cqw - 24px)/(1 + (var(--n) - 1)*.58)))}
+:root,body{overflow-x:clip}
+.hand{display:flex;justify-content:center;direction:ltr;container-type:inline-size;width:100vw;margin-inline:calc(50% - 50vw);padding:18px 8px 10px;--w:min(130px,calc((100cqw - 16px)/(1 + (var(--n) - 1)*.58)))}
 .hand .cd{width:var(--w);flex:none;--o:calc(var(--i) - (var(--n) - 1)/2);transform-origin:50% 120%;transform:translateY(calc(var(--o)*var(--o)*1.4px)) rotate(calc(var(--o)*2.6deg));margin-left:calc(var(--w)*-.42)}
 .hand .cd:first-child{margin-left:0}
 .hand .cd{font-size:16px}
