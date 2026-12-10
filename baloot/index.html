@@ -162,7 +162,7 @@ function toast(t){var el=$('toast');el.textContent=t;el.classList.add('on');clea
 /* ---------- الورق ---------- */
 var PSTR=[0,1,2,6,3,4,5,7],TSTR=[0,1,6,4,7,2,3,5],PP=[0,0,0,10,2,3,4,11],TP=[0,0,14,10,20,3,4,11];
 var RK=['7','8','9','10','J','Q','K','A'];
-var SN=['بستوني','قلب','ديناري','سباتي'];
+var SN=['السبيت','الهاص','الديمن','الشيريا'];
 var SP=['M12 2C6 8 3 11 3 14.500a4.500 4.500 0 0 0 8 2.500c0 3-1 4-2.500 5h7C14 21 13 20 13 17a4.500 4.500 0 0 0 8-2.500C21 11 18 8 12 2z',
   'M12 21C5 15 2 11.500 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 3.500-3 7-10 13z',
   'M12 2l8 10-8 10-8-10z',
@@ -259,6 +259,8 @@ function bestProj(list){var b=null;list.forEach(function(p){if(!b||PRI[p.k]>PRI[
 /* ---------- محرك اللعبة ---------- */
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function sched(fn,ms){clearTimeout(T);T=setTimeout(fn,ms);}
+var DT=0;
+function dblTimer(){clearInterval(DT);DT=setInterval(function(){var e=$('dblT'),G=S.G;if(!e||!G||G.phase!=='dbl'){clearInterval(DT);return;}e.textContent=dz(Math.max(0,Math.ceil((G.dblEnd-Date.now())/1000)));},250);}
 function sortHand(G,h){
   h.sort(function(a,b){
     var sa=su(a),sb=su(b);
@@ -322,7 +324,7 @@ function buy(seat,mode,trump){
   G.balSeat=-1;if(mode==='hokm')for(var s2=0;s2<4;s2++){var h0=G.h0[s2];if(h0.indexOf(trump*8+5)>=0&&h0.indexOf(trump*8+6)>=0)G.balSeat=s2;}
   G.leader0=(G.dealer+1)%4;G.leader=G.leader0;G.turn=G.leader;G.dbl=1;G.qahwa=false;
   G.decl=G.pj[0].map(function(){return true;});G.ann=['','','',''];
-  if(S.set.dbl&&(mode==='hokm'||S.set.dsun)){G.phase='dbl';G.msg+='. هل من دبل؟';}else G.phase='play';
+  if(S.set.dbl&&(mode==='hokm'||S.set.dsun)){G.phase='dbl';G.dblEnd=Date.now()+3000;G.msg+='. هل من دبل؟';}else G.phase='play';
   after();
 }
 var RN=['','دبل','ثري','فور','قهوة'];
@@ -331,7 +333,7 @@ function raise(){
   var G=S.G;if(!G||G.phase!=='dbl')return;var T=dblTeam(G);
   G.msg=S.set.names[T]+': '+RN[G.dbl];
   if(G.dbl===4){G.qahwa=true;G.phase='play';after();return;}
-  G.dbl++;after();
+  G.dbl++;G.dblEnd=Date.now()+3000;after();
 }
 function declineRaise(){
   var G=S.G;if(!G||G.phase!=='dbl')return;
@@ -478,7 +480,7 @@ function tick(){
   var sp=S.set.speed;
   if(G.phase==='bid'){var s=bidSeat(G);if(s!==0||AUTO)sched(function(){aiBid(s);},sp);}
   else if(G.phase==='play'){var u=G.turn;if(u!==0||AUTO)sched(function(){playCard(u,aiPlay(G,u));},sp);}
-  else if(G.phase==='dbl'){if(dblTeam(G)!==0||AUTO)sched(aiDbl,sp+300);}
+  else if(G.phase==='dbl'){if(dblTeam(G)!==0||AUTO)sched(aiDbl,sp+300);else{sched(declineRaise,Math.max(0,(G.dblEnd||0)-Date.now()));dblTimer();}}
   else if(G.phase==='trickEnd')sched(resolveTrick,sp+650);
 }
 
@@ -504,6 +506,7 @@ function gameHTML(){
   var h='<section>';
   var over=G.phase==='over',mwn=over?mw(G):-1;
   h+='<div class="hud">'+scoreStrip(G.score[0],G.score[1],mwn===0,mwn===1)+'</div>';
+  h+=projHTML(G);
   h+='<div class="board">';
   h+='<div class="row sp"><span class="contract">'+(G.mode==='sun'?'صن':G.mode==='hokm'?'حكم '+suitSVG(G.trump):'مزايدة')+(G.qahwa?' · قهوة':(G.dbl>1?' · '+['','','دبل','ثري','فور'][G.dbl]:''))+'</span>'+(G.mode?'<span class="small">أكلات: '+teamN(0)+' '+dz(G.tricksWon[0])+' - '+teamN(1)+' '+dz(G.tricksWon[1])+'</span>':'')+'</div>';
   h+=seatHTML(2);
@@ -516,7 +519,6 @@ function gameHTML(){
   var myTurn=G.phase==='play'&&G.turn===0&&!AUTO,L=myTurn?legal(G,0):[];
   h+='<div class="hand">'+G.hands[0].map(function(c){return cardHTML(c,myTurn?(L.indexOf(c)>=0?' ok':' off'):'');}).join('')+'</div>';
   h+=ctlHTML(G)+'</section>';
-  if(G.projInfo&&G.projInfo.length)h+='<section class="card"><h2>مشاريع اللاعبين</h2><ul class="hist">'+G.projInfo.map(function(x){return '<li><span><b>'+esc(nm(x.s))+'</b>: '+esc(x.t)+'</span><span class="small">'+(x.c?'تُحتسب':'لا تُحتسب')+'</span></li>';}).join('')+'</ul></section>';
   if(G.phase==='roundEnd'||over)h+=summaryHTML(G);
   return h;
 }
@@ -530,6 +532,19 @@ function seatHTML(s){
   return '<div class="seat'+(tn?' turn':'')+'">'+esc(nm(s))+'<small>'+dz(G.hands[s].length)+' ورقة'+(badges.length?' · '+badges.join(' · '):'')+'</small>'+(G.ann&&G.ann[s]?'<span class="ann">أعلن: '+esc(G.ann[s])+'</span>':'')+'</div>';
 }
 function bt(attr,txt,on,cls){return '<button class="btn lg'+(cls||'')+'" type="button" '+attr+(on?'':' disabled')+'>'+txt+'</button>';}
+function projHTML(G){
+  var h='<div class="decl" style="margin-top:8px">';
+  var inP=(G.phase==='play'||G.phase==='dbl')&&G.trickNo===0&&G.hands[0].length===8&&G.pj&&G.pj[0],mine=inP?G.pj[0]:[];
+  var kinds=G.mode==='sun'?['s','f','h','4']:['s','f','h'];
+  h+='<span class="lbl">مشاريعك (تُعلَن مع أول ورقة)</span><div class="cgrid c'+kinds.length+'">'+kinds.map(function(k){
+    var idx=[];mine.forEach(function(q,i){if(q.k===k)idx.push(i);});
+    var on=idx.length>0,pr=on&&idx.every(function(i){return G.decl[i]!==false;});
+    return '<button class="pill lg" type="button" data-declk="'+k+'" aria-pressed="'+pr+'"'+(on?'':' disabled')+'>'+KN[k]+'</button>';}).join('')+'</div>';
+  h+='<p class="small">'+(mine.length?'لديك: '+esc(mine.map(pjName).join('، ')):(inP?'ليس لديك مشاريع.':'تظهر هنا مشاريعك قبل أول ورقة.'))+'</p>';
+  h+='</div>';
+  if(G.projInfo&&G.projInfo.length)h+='<div class="decl"><b>مشاريع اللاعبين</b><ul class="hist" style="margin-top:6px">'+G.projInfo.map(function(x){return '<li><span><b>'+esc(nm(x.s))+'</b>: '+esc(x.t)+'</span><span class="small">'+(x.c?'تُحتسب':'لا تُحتسب')+'</span></li>';}).join('')+'</ul></div>';
+  return h;
+}
 function ctlHTML(G){
   var myBid=G.phase==='bid'&&bidSeat(G)===0&&!AUTO,ov=G.ovr&&G.ovr.length,fl=G.floor!=null?su(G.floor):-1;
   var canH=myBid&&!ov&&G.round===1&&G.hokmBid<0,canT=myBid&&!ov&&G.round===2&&G.hokmBid<0;
@@ -538,14 +553,7 @@ function ctlHTML(G){
   for(var q=0;q<4;q++){if(q===fl)continue;h+=bt('data-bid="thani" data-s="'+q+'" aria-label="ثاني '+SN[q]+'"','ثاني '+suitSVG(q,1),canT);}
   h+='</div>';
   var myD=G.phase==='dbl'&&dblTeam(G)===0&&!AUTO,lv=G.dbl||1;
-  h+='<span class="lbl">الدبل</span><div class="cgrid c2">'+bt('data-act="raise"',RN[Math.min(lv,4)]+(lv<4?' ×'+dz(lv+1):''),myD,' pri')+bt('data-act="decline"',lv===1?'بلا دبل':'قبول',myD)+'</div>';
-  var inP=(G.phase==='play'||G.phase==='dbl')&&G.trickNo===0&&G.hands[0].length===8&&G.pj&&G.pj[0],mine=inP?G.pj[0]:[];
-  var kinds=G.mode==='sun'?['s','f','h','4']:['s','f','h'];
-  h+='<span class="lbl">مشاريعك (تُعلَن مع أول ورقة)</span><div class="cgrid c'+kinds.length+'">'+kinds.map(function(k){
-    var idx=[];mine.forEach(function(q,i){if(q.k===k)idx.push(i);});
-    var on=idx.length>0,pr=on&&idx.every(function(i){return G.decl[i]!==false;});
-    return '<button class="pill lg" type="button" data-declk="'+k+'" aria-pressed="'+pr+'"'+(on?'':' disabled')+'>'+KN[k]+'</button>';}).join('')+'</div>';
-  h+='<p class="small">'+(mine.length?'لديك: '+esc(mine.map(pjName).join('، ')):(inP?'ليس لديك مشاريع.':'تظهر هنا مشاريعك قبل أول ورقة.'))+'</p>';
+  h+='<span class="lbl">الدبل (مهلة ثلاث ثوانٍ، وليس إلزامياً)</span><div class="cgrid c2">'+bt('data-act="raise"',RN[Math.min(lv,4)]+(lv<4?' ×'+dz(lv+1):''),myD,' pri')+bt('data-act="decline"',(lv===1?'بلا دبل':'قبول')+(myD?' <span id="dblT">'+dz(Math.max(0,Math.ceil(((G.dblEnd||0)-Date.now())/1000)))+'</span>':''),myD)+'</div>';
   h+='<div class="cgrid c2" style="margin-top:8px">'+bt('data-act="'+(G.phase==='over'?'start':'next')+'"',G.phase==='over'?'مباراة جديدة':'الجولة التالية',G.phase==='roundEnd'||G.phase==='over',' pri')+bt('data-act="quit"','إنهاء المباراة',G.phase!=='over')+'</div></div>';
   return h;
 }
