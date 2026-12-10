@@ -281,7 +281,7 @@ function startRound(){
   for(var k=0;k<4;k++)G.hands[(G.dealer+1+k)%4]=d.slice(k*5,k*5+5);
   G.floor=d[20];G.rest=d.slice(21);
   G.trick=[];G.trickNo=0;G.taken=[0,0];G.tricksWon=[0,0];G.pl=Array.apply(null,Array(32)).map(function(){return 0;});
-  G.ovr=[];G.projInfo=[];G.dbl=1;G.qahwa=false;G.decl=[];G.ann=['','','',''];G.void=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];G.bal=[0,0];G.balHalf=-1;G.projGP=[0,0];G.projTxt='';G.last=null;
+  G.ovr=[];G.ovrTaken=false;G.projInfo=[];G.dbl=1;G.qahwa=false;G.decl=[];G.ann=['','','',''];G.void=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];G.bal=[0,0];G.balHalf=-1;G.projGP=[0,0];G.projTxt='';G.last=null;
   G.phase='bid';G.msg='الورقة المكشوفة على الطاولة. من يشتري؟';
   G.hands.forEach(function(h){h.sort(function(a,b){return a-b;});});
   after();
@@ -295,7 +295,8 @@ function bid(seat,t,suit){
   if(G.ovr&&G.ovr.length){
     G.ovr.shift();
     if(t==='sun'){G.msg=nm(seat)+': صن';buy(seat,'sun',null);return;}
-    G.msg=nm(seat)+': بس';
+    if(t==='hokm'&&!G.ovrTaken){G.ovrTaken=true;G.hokmBid=seat;G.msg=nm(seat)+': قبلك';}
+    else G.msg=nm(seat)+': بس';
     if(!G.ovr.length){finishHokm(G);return;}
     after();return;
   }
@@ -526,12 +527,13 @@ function gameHTML(){
   h+='<div class="board">';
   h+='<div class="row sp"><span class="contract">'+(G.mode==='sun'?'صن':G.mode==='hokm'?'حكم '+suitSVG(G.trump):'مزايدة')+(G.qahwa?' · قهوة':(G.dbl>1?' · '+['','','دبل','ثري','فور'][G.dbl]:''))+'</span>'+(G.mode?'<span class="small">أكلات: '+teamN(0)+' '+dz(G.tricksWon[0])+' - '+teamN(1)+' '+dz(G.tricksWon[1])+'</span>':'')+'</div>';
   h+=seatHTML(2);
-  h+='<div class="mid">'+seatHTML(3)+'<div class="trick">';
+  h+='<div class="mid">'+seatHTML(1)+'<div class="trick">';
   if(G.phase==='bid'||G.phase==='redeal')h+='<div class="floor">'+faceHTML(G.floor)+'</div>';
   else G.trick.forEach(function(x){h+='<div class="slot p'+x.s+'">'+faceHTML(x.c)+'</div>';});
-  h+='</div>'+seatHTML(1)+'</div>';
+  h+='</div>'+seatHTML(3)+'</div>';
   h+=seatHTML(0)+'</div>';
   h+='<p class="msg" aria-live="polite">'+esc(G.msg||'')+'</p>';
+  if(G.phase==='bid'&&G.hokmBid>=0)h+='<p class="msg"><b>المشتري: '+esc(nm(G.hokmBid))+' · حكم '+SN[G.round===1?su(G.floor):G.thaniSuit]+'</b>'+(G.ovr&&G.ovr.length?(G.ovr[0]===0?' · دورك: صن، أو قبلك لتأخذها قبله، أو بس':''):'')+'</p>';
   var myTurn=G.phase==='play'&&G.turn===0&&!AUTO&&S.set.illegal==='block',L=myTurn?legal(G,0):[];
   h+='<div class="hand">'+G.hands[0].map(function(c){return cardHTML(c,myTurn?(L.indexOf(c)>=0?' ok':' off'):'');}).join('')+'</div>';
   h+=ctlHTML(G)+'</section>';
@@ -545,7 +547,7 @@ function pjName(q){
 }
 function seatHTML(s){
   var G=S.G,tn=(G.phase==='play'&&G.turn===s)||(G.phase==='bid'&&bidSeat(G)===s);
-  var bd='';if(G.dealer===s)bd+='<span class="bdg">موزع</span>';if(G.buyer===s)bd+='<span class="bdg buy">مشتر</span>';
+  var bd='';if(G.dealer===s)bd+='<span class="bdg">موزع</span>';if(G.buyer===s||(G.phase==='bid'&&G.hokmBid===s))bd+='<span class="bdg buy">مشتر</span>';
   return '<div class="seat'+(tn?' turn':'')+'">'+esc(nm(s))+(bd?'<div>'+bd+'</div>':'')+(G.ann&&G.ann[s]?'<span class="ann">أعلن: '+esc(G.ann[s])+'</span>':'')+'</div>';
 }
 function bt(attr,txt,on,cls){return '<button class="btn lg'+(cls||'')+'" type="button" '+attr+(on?'':' disabled')+'>'+txt+'</button>';}
@@ -562,9 +564,9 @@ function projHTML(G){
 }
 function ctlHTML(G){
   var myBid=G.phase==='bid'&&bidSeat(G)===0&&!AUTO,ov=G.ovr&&G.ovr.length,fl=G.floor!=null?su(G.floor):-1;
-  var canH=myBid&&!ov&&G.round===1&&G.hokmBid<0,canT=myBid&&!ov&&G.round===2&&G.hokmBid<0;
+  var canH=myBid&&((!ov&&G.round===1&&G.hokmBid<0)||(ov&&!G.ovrTaken)),canT=myBid&&!ov&&G.round===2&&G.hokmBid<0;
   var ash=S.set.ashkal,canA=myBid&&!ov&&G.round===1&&ash&&(G.dealer===0||(G.dealer+3)%4===0);
-  var h='<div class="ctlf"><div class="cgrid c'+(ash?4:3)+'">'+bt('data-bid="pass"','بس',myBid)+bt('data-bid="sun"','صن',myBid,' pri')+bt('data-bid="hokm"','حكم '+(fl>=0?suitSVG(fl,1):''),canH,' pri')+(ash?bt('data-bid="shakkal"','أشكل',canA):'')+'</div>';
+  var h='<div class="ctlf"><div class="cgrid c'+(ash?4:3)+'">'+bt('data-bid="pass"','بس',myBid)+bt('data-bid="sun"','صن',myBid,' pri')+bt('data-bid="hokm"',(ov?'قبلك ':'حكم ')+(ov?suitSVG(G.round===1?fl:G.thaniSuit,1):(fl>=0?suitSVG(fl,1):'')),canH,' pri')+(ash?bt('data-bid="shakkal"','أشكل',canA):'')+'</div>';
   if(G.phase==='bid'&&G.round===2&&!ov&&G.hokmBid<0){
     h+='<div class="cgrid c3" style="margin-top:8px">';
     for(var q=0;q<4;q++){if(q===fl)continue;h+=bt('data-bid="thani" data-s="'+q+'" aria-label="ثاني '+SN[q]+'"','ثاني '+suitSVG(q,1),canT);}
