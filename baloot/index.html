@@ -153,7 +153,7 @@ details.rules p,details.rules li{font-size:15px;margin:4px 0}
 var KEY='baloot-settings',DIG='٠١٢٣٤٥٦٧٨٩';
 function $(id){return document.getElementById(id);}
 var S={tab:'game',digits:'ar',
-  set:{target:152,tie:'loses',nt1:true,dbl:true,dsun:false,ashkal:true,qablak:true,illegal:'allow',cs:'pips',col:'two',rows:'two',level:'med',speed:700,names:['لنا','لهم'],seats:['أنت','اليمين','الشريك','اليسار']},
+  set:{target:152,tie:'loses',nt1:true,dbl:true,dsun:false,ashkal:true,qablak:true,nd:6,illegal:'allow',cs:'pips',col:'two',rows:'two',level:'med',speed:700,names:['لنا','لهم'],seats:['أنت','اليمين','الشريك','اليسار']},
   calc:{rounds:[],f:null},stats:{m:0,w:0,r:0,rw:0,hk:0,hkw:0,sn:0,snw:0},G:null};
 var AUTO=false,QUIET=false,T=0;
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -262,7 +262,7 @@ function bestProj(list){var b=null;list.forEach(function(p){if(!b||PRI[p.k]>PRI[
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function sched(fn,ms){clearTimeout(T);T=setTimeout(fn,ms);}
 var DT=0;
-function dblTimer(){clearInterval(DT);DT=setInterval(function(){var e=$('dblT'),G=S.G;if(!e||!G||G.phase!=='dbl'){clearInterval(DT);return;}e.textContent=dz(Math.max(0,Math.ceil((G.dblEnd-Date.now())/1000)));},250);}
+function dblTimer(){clearInterval(DT);DT=setInterval(function(){var G=S.G,e=$('dblT'),n=$('nxtT');if(!G||(!e&&!n)){clearInterval(DT);return;}if(e&&G.phase==='dbl')e.textContent=dz(Math.max(0,Math.ceil((G.dblEnd-Date.now())/1000)));if(n&&G.phase==='roundEnd')n.textContent=dz(Math.max(0,Math.ceil(((G.nextEnd||0)-Date.now())/1000)));if(!(G.phase==='dbl'||G.phase==='roundEnd'))clearInterval(DT);},250);}
 function sortHand(G,h){
   h.sort(function(a,b){
     var sa=su(a),sb=su(b);
@@ -423,7 +423,7 @@ function endRound(lastW,pen){
   if(G.mode==='sun'){st2.sn++;if(res.res[0]>res.res[1])st2.snw++;}else{st2.hk++;if(res.res[0]>res.res[1])st2.hkw++;}
   var tg=S.set.target;if(res.qahwa>=0)G.qwin=res.qahwa;
   if(res.qahwa>=0||((G.score[0]>=tg||G.score[1]>=tg)&&G.score[0]!==G.score[1])){G.phase='over';st2.m++;if(mw(G)===0)st2.w++;}
-  else G.phase='roundEnd';
+  else{G.phase='roundEnd';G.nextEnd=Date.now()+(S.set.nd||0)*1000;}
   after();
 }
 function mw(G){return G.qwin>=0?G.qwin:(G.score[0]>G.score[1]?0:1);}
@@ -509,6 +509,7 @@ function tick(){
   else if(G.phase==='play'){var u=G.turn;if(u!==0||AUTO)sched(function(){playCard(u,aiPlay(G,u));},sp);}
   else if(G.phase==='dbl'){if(dblTeam(G)!==0||AUTO)sched(aiDbl,sp+300);else{sched(declineRaise,Math.max(0,(G.dblEnd||0)-Date.now()));dblTimer();}}
   else if(G.phase==='trickEnd')sched(resolveTrick,sp+650);
+  else if(G.phase==='roundEnd'&&S.set.nd>0){if(!G.nextEnd||G.nextEnd<Date.now()-100000)G.nextEnd=Date.now()+S.set.nd*1000;sched(nextRound,Math.max(0,G.nextEnd-Date.now()));dblTimer();}
 }
 
 /* ---------- الواجهة ---------- */
@@ -585,7 +586,7 @@ function ctlHTML(G){
   h+=projHTML(G);
   var myD=G.phase==='dbl'&&dblTeam(G)===0&&!AUTO,lv=G.dbl||1;
   h+='<div class="cgrid c2" style="margin-top:8px">'+bt('data-act="raise"',RN[Math.min(lv,4)]+(lv<4?' ×'+dz(lv+1):''),myD,' pri')+bt('data-act="decline"',(lv===1?'بلا دبل':'قبول')+(myD?' <span id="dblT">'+dz(Math.max(0,Math.ceil(((G.dblEnd||0)-Date.now())/1000)))+'</span>':''),myD)+'</div>';
-  h+='<div class="cgrid c2" style="margin-top:8px">'+bt('data-act="'+(G.phase==='over'?'start':'next')+'"',G.phase==='over'?'مباراة جديدة':'الجولة التالية',G.phase==='roundEnd'||G.phase==='over',' pri')+bt('data-act="quit"','إنهاء المباراة',G.phase!=='over')+'</div></div>';
+  h+='<div class="cgrid c2" style="margin-top:8px">'+bt('data-act="'+(G.phase==='over'?'start':'next')+'"',G.phase==='over'?'مباراة جديدة':'الجولة التالية'+(G.phase==='roundEnd'&&S.set.nd>0?' <span id="nxtT">'+dz(Math.max(0,Math.ceil(((G.nextEnd||0)-Date.now())/1000)))+'</span>':''),G.phase==='roundEnd'||G.phase==='over',' pri')+bt('data-act="quit"','إنهاء المباراة',G.phase!=='over')+'</div></div>';
   return h;
 }
 function summaryHTML(G){
@@ -662,6 +663,7 @@ function setHTML(){
   h+='<span class="lbl">التعادل بين المشتري وخصمه</span><div class="row">'+pillRow('data-tie',[['loses','يخسر المشتري'],['split','لكل فريق نقاطه']],s.tie)+'</div>';
   h+='<span class="lbl">منع المشتري من لعب الحكم في الأكلة الأولى</span><div class="row">'+pillRow('data-nt1',[[1,'مفعّل'],[0,'متوقف']],s.nt1?1:0)+'</div>';
   h+='<span class="lbl">الدبل في اللعبة ضد الجهاز</span><div class="row">'+pillRow('data-dbl',[[1,'مفعّل'],[0,'متوقف']],s.dbl?1:0)+'</div>';
+  h+='<span class="lbl">بدء الجولة التالية تلقائياً بعد</span><div class="row">'+pillRow('data-nd',[[3,dz(3)+' ثوانٍ'],[6,dz(6)+' ثوانٍ'],[10,dz(10)+' ثوانٍ'],[0,'يدوياً']],s.nd)+'</div>';
   h+='<span class="lbl">قبلك (أخذ الصن قبل المشتري)</span><div class="row">'+pillRow('data-qb',[[1,'مفعّل'],[0,'متوقف']],s.qablak?1:0)+'</div>';
   h+='<span class="lbl">الأشكل (إعطاء الورقة للشريك)</span><div class="row">'+pillRow('data-ash',[[1,'مفعّل'],[0,'متوقف']],s.ashkal?1:0)+'</div>';
   h+='<span class="lbl">لعب ورقة غير نظامية (قطع)</span><div class="row">'+pillRow('data-ill',[['allow','مسموح وقد ينتبه الخصم'],['block','ممنوع وتُعتَّم الأوراق']],s.illegal)+'</div>';
@@ -747,6 +749,7 @@ document.addEventListener('click',function(e){
   if(d.cs){S.set.cs=d.cs;save();renderView();return;}
   if(d.col){S.set.col=d.col;save();renderView();return;}
   if(d.rows){S.set.rows=d.rows;save();renderView();return;}
+  if(d.nd!==undefined){S.set.nd=+d.nd;save();renderView();return;}
   if(d.qb!==undefined){S.set.qablak=d.qb==='1';save();renderView();return;}
   if(d.ash!==undefined){S.set.ashkal=d.ash==='1';save();renderView();return;}
   if(d.ill){S.set.illegal=d.ill;save();renderView();return;}
@@ -789,6 +792,7 @@ function load(){
     if(s.dbl===false)S.set.dbl=false;
     if(s.ashkal===false)S.set.ashkal=false;
     if(s.qablak===false)S.set.qablak=false;
+    if([0,3,6,10].indexOf(s.nd)>=0)S.set.nd=s.nd;
     if(s.illegal==='block')S.set.illegal='block';
     if(s.dsun===true)S.set.dsun=true;
     if(s.cs==='big'||s.cs==='xl')S.set.cs=s.cs;
