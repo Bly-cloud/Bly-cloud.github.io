@@ -106,6 +106,20 @@ input.f.n{width:100px;text-align:center}
 .cs-xl .cd .ct{gap:0}
 .cs-xl .cd .ct .su{width:56cqw;height:56cqw}
 :root,body{overflow-x:clip}
+.lhand{display:flex;justify-content:center;direction:ltr;container-type:inline-size;padding:14px 4px 8px;--w:min(86px,calc((100cqw - 8px)/(1 + (var(--n) - 1)*.58)))}
+.lhand .cd{width:var(--w);flex:none;--o:calc(var(--i) - (var(--n) - 1)/2);transform-origin:50% 120%;transform:translateY(calc(var(--o)*var(--o)*1.4px)) rotate(calc(var(--o)*2.6deg));margin-left:calc(var(--w)*-.42)}
+.lhand .cd:first-child{margin-left:0}
+.lhand .cd.bestc{box-shadow:0 0 0 3px var(--accent)}
+.lcard{display:flex;flex-direction:column;gap:4px;width:100%;text-align:right;background:var(--card);border:2px solid var(--line);border-radius:24px 10px 24px 10px;padding:12px 16px;margin-top:10px;font:inherit;color:var(--ink);cursor:pointer;min-height:64px}
+.lcard b{font-size:18px}.lcard span{color:var(--muted);font-size:15px;line-height:1.6}.lcard i{font-style:normal;color:var(--accent);font-size:14px}
+.lst{display:block}
+.lcr{display:flex;gap:6px;flex-wrap:wrap;direction:ltr;margin:8px 0}
+.lc{width:calc((100% - 6px*3)/4);max-width:64px;text-align:center}.lc i{display:block;font:normal 13px/1.4 var(--font);color:var(--muted);margin-top:3px}
+.lb h3,.card h3{font:700 17px/1.5 var(--font);margin:12px 0 2px}
+.ll{margin:6px 0;padding-inline-start:20px;line-height:1.9}
+.fb{background:var(--soft);border-radius:16px;padding:10px 14px;margin:10px 0;line-height:1.8}
+.fb.good{border:2px solid var(--accent)}.fb.bad{border:2px solid var(--red)}
+.hint{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:16px;padding:10px 12px;margin:8px 0}.hint p{margin:0;line-height:1.7}
 .hand{display:flex;justify-content:center;direction:ltr;container-type:inline-size;width:100vw;margin-inline:calc(50% - 50vw);padding:18px 8px 10px;--w:min(130px,calc((100cqw - 16px)/(1 + (var(--n) - 1)*.58)))}
 .hand .cd{width:var(--w);flex:none;--o:calc(var(--i) - (var(--n) - 1)/2);transform-origin:50% 120%;transform:translateY(calc(var(--o)*var(--o)*1.4px)) rotate(calc(var(--o)*2.6deg));margin-left:calc(var(--w)*-.42)}
 .hand .cd:first-child{margin-left:0}
@@ -176,6 +190,7 @@ details.rules p,details.rules li{font-size:15px;margin:4px 0}
     <button class="chip" type="button" role="tab" data-t="hist">الأكلات</button>
     <button class="chip" type="button" role="tab" data-t="calc">الحاسبة</button>
     <button class="chip" type="button" role="tab" data-t="set">الإعدادات</button>
+    <button class="chip" type="button" role="tab" data-t="learn">تعلّم</button>
   </div>
   <div id="view"></div>
 </div></main>
@@ -186,7 +201,7 @@ details.rules p,details.rules li{font-size:15px;margin:4px 0}
 var KEY='baloot-settings',DIG='٠١٢٣٤٥٦٧٨٩';
 function $(id){return document.getElementById(id);}
 var S={tab:'game',digits:'ar',
-  set:{target:152,tie:'loses',nt1:true,dbl:true,dsun:false,ashkal:true,qablak:true,aierr:true,tahrib:true,nd:6,illegal:'allow',cs:'pips',col:'two',rows:'two',level:'med',speed:700,names:['لنا','لهم'],seats:['أنت','اليمين','الشريك','اليسار']},
+  set:{target:152,tie:'loses',nt1:true,dbl:true,dsun:false,ashkal:true,qablak:true,aierr:true,coach:false,tahrib:true,nd:6,illegal:'allow',cs:'pips',col:'two',rows:'two',level:'med',speed:700,names:['لنا','لهم'],seats:['أنت','اليمين','الشريك','اليسار']},
   calc:{rounds:[],f:null},stats:{m:0,w:0,r:0,rw:0,hk:0,hkw:0,sn:0,snw:0},G:null};
 var AUTO=false,QUIET=false,T=0;
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -316,7 +331,7 @@ function startRound(){
   for(var k=0;k<4;k++)G.hands[(G.dealer+1+k)%4]=d.slice(k*5,k*5+5);
   G.floor=d[20];G.rest=d.slice(21);
   G.trick=[];G.trickNo=0;G.taken=[0,0];G.tricksWon=[0,0];G.pl=Array.apply(null,Array(32)).map(function(){return 0;});
-  G.hist=[];G.ilK='';G.sig=[[],[],[],[]];G.sigC=[0,0,0,0];G.bub=['','','',''];G.ovr=[];G.ovrTaken=false;G.projInfo=[];G.dbl=1;G.qahwa=false;G.decl=[];G.ann=['','','',''];G.void=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];G.bal=[0,0];G.balHalf=-1;G.projGP=[0,0];G.projTxt='';
+  G.hist=[];G.cl=[];G.hint=null;G.ilK='';G.sig=[[],[],[],[]];G.sigC=[0,0,0,0];G.bub=['','','',''];G.ovr=[];G.ovrTaken=false;G.projInfo=[];G.dbl=1;G.qahwa=false;G.decl=[];G.ann=['','','',''];G.void=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];G.bal=[0,0];G.balHalf=-1;G.projGP=[0,0];G.projTxt='';
   G.phase='bid';G.msg='الورقة المكشوفة على الطاولة. من يشتري؟';
   G.hands.forEach(function(h){h.sort(function(a,b){return a-b;});});
   after();
@@ -404,6 +419,7 @@ var CP={easy:.3,med:.6,strong:.9};
 function playCard(seat,c,force){
   var G=S.G;if(G.phase!=='play'||G.turn!==seat)return false;
   var ill=false;if(legal(G,seat).indexOf(c)<0){if(!force)return false;ill=true;}
+  if(seat===0&&S.set.coach&&!ill&&!AUTO)coachLog(G,c);
   if(G.trickNo===0&&G.hands[seat].length===8){
     if(seat===0)G.pj[0]=G.pj[0].filter(function(q,i){return G.decl[i]!==false;});
     var an=G.pj[seat].map(function(q){return KN[q.k];});
@@ -620,6 +636,218 @@ function aiPlay(G,seat){
   return sd2||byPts(G,L)[0];
 }
 
+/* ---------- تعلّم ---------- */
+S.learn={sec:'',i:-1,done:{},st:{buy:[0,0],drill:[0,0],sig:[0,0]}};
+var BUY=null,DR=null,SG=null;
+function cn(c){return RK[rk(c)]+' '+SN[su(c)].replace(/^ال/,'');}
+function lc(c,x){return '<div class="lc">'+faceHTML(c)+(x?'<i>'+x+'</i>':'')+'</div>';}
+function cr(cs){return '<div class="lcr">'+cs.map(function(c){return lc(c);}).join('')+'</div>';}
+function strongPlay(G,seat){
+  var lv=S.set.level,sc=G.sigC?G.sigC.slice():null;S.set.level='strong';var r;
+  try{r=aiPlay(G,seat);}finally{S.set.level=lv;if(sc)G.sigC=sc;}
+  return r;
+}
+function explain(G,seat,c){
+  var t=G.trick;
+  if(!t.length){
+    if(isMaster(G,c,seat))return 'ورقة مسيطرة: لا يغلبها أي ورقة لم تُلعب بعد، فتكسب بها الأكلة.';
+    if(isT(G,c))return 'افتح بالحكم لتستنزف حكم الخصوم قبل أن يقطعوا بأوراقك.';
+    return 'افتح بنوع لا يخسرك نقاطًا، وبأقل ورقة قيمة، وأبقِ الأوراق القوية لوقتها.';
+  }
+  var cw=winnerOf(G,t),cwc=t.filter(function(x){return x.s===cw;})[0].c,led=su(t[0].c);
+  var pw=cw===(seat+2)%4;
+  if(beats(G,c,cwc,led))return (isT(G,c)&&!isT(G,cwc)?'قطعت بالحكم لتأخذ الأكلة. ':'')+'تكسب الأكلة بأرخص ورقة ممكنة وتحتفظ بالأقوى لاحقًا.';
+  if(pw)return pt(G,c)>0?'شريكك رابح الأكلة، فأعطه أكبر ورقة قيمة عندك لتزيد نقاطكما.':'شريكك رابح الأكلة وليس عندك ما تعطيه من النقاط.';
+  return 'لا تستطيع كسب الأكلة، فتخلّص من أقل ورقة قيمة وأبقِ الأوراق القوية.';
+}
+function sameOut(G,c,b){
+  if(c===b)return true;
+  if(pt(G,c)!==pt(G,b))return false;
+  if(!G.trick.length)return su(c)===su(b);
+  var cw=winnerOf(G,G.trick),cwc=G.trick.filter(function(x){return x.s===cw;})[0].c,led=su(G.trick[0].c);
+  return beats(G,c,cwc,led)===beats(G,b,cwc,led);
+}
+function coachLog(G,c){
+  var b=strongPlay(G,0);if(!G.cl)G.cl=[];
+  G.cl.push({n:(G.hist||[]).length+1,c:c,b:b,why:explain(G,0,b),ok:sameOut(G,c,b)?1:0});
+  G.hint=null;
+}
+function coachBox(G){
+  if(!S.set.coach||G.phase!=='play'||G.turn!==0)return '';
+  var k=(G.hist||[]).length*10+G.trick.length;
+  if(G.hint&&G.hint.k===k)return '<div class="hint"><div class="lc">'+faceHTML(G.hint.c)+'</div><p><b>الأفضل: '+cn(G.hint.c)+'</b><br>'+esc(G.hint.why)+'</p></div>';
+  return '<div class="ctl"><button class="btn" type="button" data-lrn="hint">تلميح</button></div>';
+}
+function coachSummary(G){
+  var cl=G.cl||[];if(!S.set.coach||!cl.length)return '';
+  var bad=cl.filter(function(x){return !x.ok;}),h='<p class="small">اللعب الموجّه: '+dz(cl.length-bad.length)+' من '+dz(cl.length)+' من قراراتك وافقت الاقتراح.</p>';
+  if(bad.length){h+='<ul class="hist">'+bad.slice(0,6).map(function(x){return '<li><span><b>الأكلة '+dz(x.n)+'</b>: لعبت '+cn(x.c)+' والأفضل '+cn(x.b)+'. '+esc(x.why)+'</span></li>';}).join('')+'</ul>';}
+  return h;
+}
+/* دروس */
+function tbl(rows){return '<table class="tbl">'+rows.map(function(r,i){return '<tr>'+r.map(function(x){return (i===0?'<th>':'<td>')+x+(i===0?'</th>':'</td>');}).join('')+'</tr>';}).join('')+'</table>';}
+var LES=[
+ {t:'الورق وقيمه',b:function(){
+   var sunO=[7,6,5,4,3,2,1,0],hk=[4,2,7,3,6,5,1,0],h='';
+   h+='<p>اللعب بـ 32 ورقة: أربعة أنواع (السبيت والهاص والديمن والشيريا)، من 7 إلى الآس.</p>';
+   h+='<h3>في الصن: ترتيب القوة والنقاط</h3><div class="lcr">'+sunO.map(function(r){return lc(r,dz(PP[r]));}).join('')+'</div>';
+   h+='<p class="small">من الأقوى إلى الأضعف، وتحت كل ورقة قيمتها بالأبناط.</p>';
+   h+='<h3>في الحكم: نوع الحكم</h3><div class="lcr">'+hk.map(function(r){return lc(1*8+r,dz(TP[r]));}).join('')+'</div>';
+   h+='<p class="small">الجاك أقوى ورقة بـ 20، ثم التسعة بـ 14، ثم الآس. وباقي الأنواع في الحكم ترتيبها وقيمها كالصن.</p>';
+   h+='<p>المجموع: 162 بنطًا في الحكم و130 في الصن، وفيها 10 أبناط للفائز بالأكلة الأخيرة.</p>';return h;}},
+ {t:'التوزيع والمزايدة',b:function(){
+   return '<p>يوزّع الموزّع 5 أوراق لكل لاعب (3 ثم 2)، ويكشف ورقة واحدة هي الأرض. وتبدأ المزايدة من اللاعب الذي بعد الموزّع.</p>'+
+   '<h3>الدورة الأولى</h3><p><b>بس</b>: تمرّر. <b>حكم</b>: تشتري بنوع ورقة الأرض حكمًا. <b>صن</b>: تشتري صنًا. <b>أشكل</b>: للموزّع ومن قبله فقط، فتعطي ورقة الأرض لشريكك وتلعب صنًا.</p>'+
+   '<h3>الدورة الثانية</h3><p>إذا مرّر الجميع في الأولى: <b>ثاني</b> تشتري بنوع آخر غير نوع الأرض، أو <b>صن</b>. وإذا مرّر الجميع مرة أخرى تُعاد الجولة.</p>'+
+   '<h3>قبلك</h3><p>اللاعب الذي مرّر قبل المشتري يحق له أن يأخذ الصن ممن بعده، فتتحول المشتراة إليه صنًا.</p>'+
+   '<h3>بعد الشراء</h3><p>يأخذ المشتري ورقة الأرض، ثم توزَّع 3 أوراق لكل لاعب فيصير مع كل لاعب 8 أوراق.</p>'+
+   '<h3>متى تشتري؟</h3><p>الحكم: عندك الجاك أو التسعة من نوع الأرض مع 3 أوراق فأكثر من نوعه. الصن: عندك عدة آسات وعشرات وملوك. وجرّب «حاسبة الشراء» لتتدرب على ذلك.</p>';}},
+ {t:'سير الأكلة',b:function(){
+   return '<p>يبدأ اللعب اللاعب الذي بعد الموزّع، ثم يفتح الفائز بكل أكلة التي بعدها.</p>'+
+   '<ul class="ll"><li>يجب أن تلعب من نوع الورقة المفتوحة إن كان عندك.</li><li>في الصن: إن لم يكن عندك من النوع فالعب أي ورقة، ولا يوجد قطع.</li><li>في الحكم: إن لم يكن عندك من النوع فيجب أن تقطع بالحكم إذا كان شريكك ليس رابح الأكلة.</li><li>إذا قُطع بحكم وكان عندك حكم أكبر فيجب أن تلعب الأكبر.</li><li>المشتري في الحكم لا يفتتح بالحكم في الأكلة الأولى (يمكنك تغيير ذلك من الإعدادات).</li></ul>'+
+   '<p>ويفوز بالأكلة أعلى ورقة من النوع المفتوح، إلا إذا قُطعت بالحكم فيفوز أعلى حكم.</p>';}},
+ {t:'احتساب الجولة',b:function(){
+   return '<p>بعد نهاية الأكلات الثماني تُجمع أبناط كل فريق، وتتحول إلى نقاط لعب: 16 نقطة للجولة في الحكم و26 في الصن.</p>'+
+   '<ul class="ll"><li>يجب أن يحصل المشتري على أكثر مما يحصل عليه خصمه. وإلا خسر وأخذ الخصم كل نقاط الجولة.</li><li>إن تعادلا فالمشتري يخسر (والإعدادات فيها خيار يتعادلان).</li><li>الكبوت: إذا أخذ فريق الأكلات الثماني كلها حصل على 25 نقطة في الحكم و44 في الصن، مع المشاريع.</li><li>تنتهي المباراة عندما يصل فريق إلى 152 نقطة.</li></ul>';}},
+ {t:'المشاريع والبلوت',b:function(){
+   return '<p>المشاريع أوراق متتالية أو متماثلة تعلنها عند لعب أول ورقة.</p>'+
+   tbl([['المشروع','معناه','الحكم','الصن'],['سرا','3 متتالية من نوع','2','4'],['خمسين','4 متتالية','5','10'],['مئة','5 متتالية، أو 4 متماثلة من 10 أو J أو Q أو K أو A','10','20'],['أربعمئة','4 آسات (في الصن فقط)','-','40']])+
+   '<ul class="ll"><li>الفريق الذي عنده أقوى مشروع تُحتسب كل مشاريعه، ولا يُحتسب للآخر شيء.</li><li>عند التساوي في النوع يفوز الأعلى ورقة، ثم الأقرب لمن يبدأ اللعب.</li><li>البلوت: الملك والوزير من نوع الحكم معًا، ويعطي نقطتين في الحكم فقط ولا يتضاعف بالدبل.</li></ul>';}},
+ {t:'الدبل والكبوت',b:function(){
+   return '<p>بعد الشراء يمكن للفريق الآخر أن يدبّل خلال ثلاث ثوانٍ، ثم يرد المشتري، وهكذا:</p>'+
+   tbl([['الدرجة','يطلبها','المضاعف'],['دبل','الخصم','×2'],['ثري','المشتري','×3'],['فور','الخصم','×4'],['قهوة','المشتري','يفوز بالمباراة إن فاز بالجولة']])+
+   '<p>الدبل في الحكم، وفي الصن اختياري من الإعدادات. ومن يفوز بالجولة يأخذ كل نقاطها مضروبة في المضاعف.</p>';}}
+];
+/* تدريب الشراء */
+function newBuy(){
+  var d=shuffle(Array.apply(null,Array(32)).map(function(_,i){return i;})),hand=d.slice(0,5),fl=d[5];
+  var vs=evalSun(hand,fl),vh=evalHokm(hand,su(fl),fl),th=TH.strong,rec=vs>=th.s?'sun':(vh>=th.h?'hokm':'pass');
+  var ac=0,tn=0,nn=0,all=hand.concat([fl]);all.forEach(function(c){if(rk(c)===7)ac++;if(rk(c)===3)tn++;if(su(c)===su(fl))nn++;});
+  var hasJ=all.indexOf(su(fl)*8+4)>=0,has9=all.indexOf(su(fl)*8+2)>=0,why;
+  if(rec==='sun')why='عندك '+dz(ac)+' آسات و'+dz(tn)+' عشرات، والصن يعتمد على الآسات والعشرات والملوك.';
+  else if(rec==='hokm')why='تحصل على '+dz(nn)+' أوراق من نوع الأرض ('+SN[su(fl)].replace(/^ال/,'')+')'+(hasJ?'، ومعها الجاك':'')+(has9?'، ومعها التسعة':'')+'. هذا يكفي للشراء حكمًا.';
+  else why='ورقك ضعيف: لا آسات ولا عشرات كافية للصن، ولا جاك أو تسعة قوية من نوع الأرض ('+SN[su(fl)].replace(/^ال/,'')+') للحكم.';
+  BUY={hand:hand,fl:fl,rec:rec,vs:vs,vh:vh,why:why,ans:null,near:{sun:vs>=th.s-.7,hokm:vh>=th.h-.7,pass:rec==='pass'||(vs<th.s+.7&&vh<th.h+.7)}};
+}
+function buyHTML(){
+  if(!BUY)newBuy();var B=BUY,nm3={sun:'صن',hokm:'حكم',pass:'بس'};
+  var h='<p>ورقك (5 أوراق) وورقة الأرض. ماذا تشتري في الدورة الأولى؟</p><div class="lcr">'+cr(B.hand)+'</div><p class="small">ورقة الأرض:</p>'+cr([B.fl]);
+  if(!B.ans){h+='<div class="ctl">'+['pass','hokm','sun'].map(function(k){return '<button class="btn lg" type="button" data-lrn="buy" data-v="'+k+'">'+nm3[k]+(k==='hokm'?' '+suitSVG(su(B.fl)):'')+'</button>';}).join('')+'</div>';}
+  else{
+    var ok=B.ans===B.rec,acc=!ok&&B.near[B.ans];
+    h+='<div class="fb '+(ok?'good':acc?'':'bad')+'"><b>'+(ok?'صحيح':acc?'مقبول':'الأفضل غير ذلك')+'</b><br>اختيارك: '+nm3[B.ans]+'. الأفضل: '+nm3[B.rec]+'.<br>'+esc(B.why)+'</div>';
+    h+='<div class="ctl"><button class="btn lg pri" type="button" data-lrn="buynext">مسألة جديدة</button></div>';
+  }
+  var s=S.learn.st.buy;return h+'<p class="small">نتيجتك: '+dz(s[0])+' من '+dz(s[1])+'</p>';
+}
+/* تدريب اللعب */
+function newDrill(){
+  var lv=S.set.level;S.set.level='strong';
+  try{
+    var d=shuffle(Array.apply(null,Array(32)).map(function(_,i){return i;})),hands=[0,1,2,3].map(function(i){return d.slice(i*8,i*8+8);});
+    var mode=Math.random()<.65?'hokm':'sun',G={mode:mode,trump:Math.floor(Math.random()*4),buyer:Math.floor(Math.random()*4),hands:hands,trick:[],trickNo:0,
+      void:[0,1,2,3].map(function(){return [0,0,0,0];}),pl:Array.apply(null,Array(32)).map(function(){return 0;}),sig:[[],[],[],[]],sigC:[0,0,0,0],pj:[[],[],[],[]],
+      tricksWon:[0,0],taken:[0,0],bal:[0,0],dbl:1,phase:'play',leader:0,turn:Math.floor(Math.random()*4),hist:[]};
+    var want=Math.floor(Math.random()*3),g=0;
+    while(!(G.turn===0&&G.trick.length<4&&G.trickNo>=want)&&g++<200){
+      if(G.trick.length===4){var w=winnerOf(G,G.trick);G.tricksWon[w&1]++;G.trick=[];G.trickNo++;G.turn=w;G.hist.push(1);continue;}
+      var s=G.turn,c=aiPlay(G,s),h=G.hands[s];h.splice(h.indexOf(c),1);G.pl[c]=1;
+      if(G.trick.length){var led=su(G.trick[0].c);if(su(c)!==led){G.void[s][led]=1;if(!(G.mode==='hokm'&&su(c)===G.trump))G.sig[s].push({s:su(c),r:rk(c),led:led});}}
+      G.trick.push({s:s,c:c});G.turn=(s+1)%4;
+    }
+    G.turn=0;DR={G:G,best:aiPlay(G,0),ans:null};DR.why=explain(G,0,DR.best);
+  }finally{S.set.level=lv;}
+}
+function drillHTML(){
+  if(!DR)newDrill();var G=DR.G,h='<p>'+(G.mode==='sun'?'اللعب صن.':'اللعب حكم '+suitSVG(G.trump)+' والمشتري '+esc(nm(G.buyer))+'.')+' الأكلة رقم '+dz(G.trickNo+1)+'. اختر الورقة المناسبة.</p>';
+  if(G.trick.length){h+='<div class="tkc">'+G.trick.map(function(x){return '<div class="tkcd">'+faceHTML(x.c)+'<i>'+esc(nm(x.s))+'</i></div>';}).join('')+'</div>';}
+  else h+='<p class="small">أنت تفتح الأكلة.</p>';
+  var dh=dispHand(G,G.hands[0]);
+  h+='<div class="lhand" style="--n:'+dh.length+'">'+dh.map(function(c,i){return cardHTML(c,DR.ans&&c===DR.best?' bestc':'',i);}).join('')+'</div>';
+  if(DR.ans!==null){
+    var ok=DR.ans===DR.best,same=!ok&&sameOut(G,DR.ans,DR.best);
+    h+='<div class="fb '+(ok||same?'good':'bad')+'"><b>'+(ok?'صحيح':same?'مقبول':'الأفضل غيرها')+'</b><br>اخترت '+cn(DR.ans)+(ok?'':'، والأفضل '+cn(DR.best))+'.<br>'+esc(DR.why)+'</div><div class="ctl"><button class="btn lg pri" type="button" data-lrn="drillnext">مسألة جديدة</button></div>';
+  }
+  var s=S.learn.st.drill;return h+'<p class="small">نتيجتك: '+dz(s[0])+' من '+dz(s[1])+'</p>';
+}
+/* التهريب */
+function newSig(){
+  var ty=Math.floor(Math.random()*5),L=Math.floor(Math.random()*4),opp=[0,1,2,3].filter(function(x){return colr(x)!==colr(L);}),list=[],ok,why,x;
+  if(ty===0){x=opp[Math.floor(Math.random()*2)];list=[{s:x,r:Math.floor(Math.random()*3),led:L}];ok=[PAIR[x]];why='رمى من '+SN[x].replace(/^ال/,'')+'، فهو يطلب النوع المقابل له في اللون: '+SN[PAIR[x]].replace(/^ال/,'')+'.';}
+  else if(ty===1){x=PAIR[L];list=[{s:x,r:Math.floor(Math.random()*3),led:L}];ok=opp;why='رمى من '+SN[x].replace(/^ال/,'')+' وهو من لون النوع المفتوح نفسه، فهو يريد اللون الآخر: '+opp.map(function(q){return SN[q].replace(/^ال/,'');}).join(' أو ')+'.';}
+  else if(ty===2){var a=opp[0],b=opp[1];if(Math.random()<.5){a=opp[1];b=opp[0];}list=[{s:a,r:0,led:L},{s:b,r:1,led:L}];ok=[0,1,2,3].filter(function(q){return colr(q)===colr(L);});
+     ok=[0,1,2,3].filter(function(q){return colr(q)!==colr(a);});why='رمى من نوعين من اللون نفسه ('+SN[a].replace(/^ال/,'')+' ثم '+SN[b].replace(/^ال/,'')+')، فهو لا يريد هذا اللون ويريد اللون الآخر.';}
+  else if(ty===3){x=opp[Math.floor(Math.random()*2)];list=[{s:x,r:0,led:L},{s:x,r:1,led:L},{s:x,r:5,led:L}];ok=[x];why='رمى من '+SN[x].replace(/^ال/,'')+' ثلاث مرات من الأصغر إلى الأكبر، والصعود يعني أنه يريد هذا النوع.';}
+  else{x=opp[Math.floor(Math.random()*2)];list=[{s:x,r:7,led:L}];ok=[x];why='رمى الآس من '+SN[x].replace(/^ال/,'')+'، فهو يريد هذا النوع فورًا: اذهب إليه بأكبر ورقة عندك منه.';}
+  var G={sig:[[],[],list,[]]},w=sigWants(G,2,0),mx=Math.max.apply(null,w);
+  SG={L:L,list:list,ok:ok,why:why,ans:null};
+}
+function sigHTML(){
+  if(!SG)newSig();var Q=SG;
+  var h='<p>اللعب مفتوح بنوع '+suitSVG(Q.L)+' ولم يكن عند شريكك منه. رمى هذه الأوراق بالترتيب:</p><div class="lcr">'+Q.list.map(function(d){return lc(d.s*8+d.r);}).join('')+'</div><p>ما النوع الذي يطلبه منك؟</p>';
+  if(Q.ans===null)h+='<div class="ctl">'+[0,1,2,3].map(function(s){return '<button class="btn lg" type="button" data-lrn="sigpick" data-v="'+s+'">'+suitSVG(s,1)+' '+SN[s].replace(/^ال/,'')+'</button>';}).join('')+'</div>';
+  else{var ok=Q.ok.indexOf(Q.ans)>=0;h+='<div class="fb '+(ok?'good':'bad')+'"><b>'+(ok?'صحيح':'غير صحيح')+'</b><br>'+esc(Q.why)+'</div><div class="ctl"><button class="btn lg pri" type="button" data-lrn="signext">مسألة جديدة</button></div>';}
+  var s=S.learn.st.sig;
+  h+='<p class="small">نتيجتك: '+dz(s[0])+' من '+dz(s[1])+'</p>';
+  h+='<h3>قواعد التهريب</h3><ul class="ll"><li>رمي نوع يطلب النوع المقابل له في اللون: ديمن يطلب هاص، وشيريا تطلب سبيت.</li><li>رمي نوعين من لون واحد يعني: لا أريد هذا اللون، أريد الآخر.</li><li>الرمي من لون النوع المفتوح نفسه يطلب اللون الآخر.</li><li>الصعود من الأصغر إلى الأكبر في نوع واحد يعني أنه يريده، والنزول يعني أنه لا يريده.</li><li>الآس المرمي يعني اذهب إليه فورًا بأكبر ورقة.</li><li>إذا افتتح شريكك بالآس فأعطه عشرتك من النوع.</li><li>لا تحتفظ بالعشرة وحدها مع ورقة صغيرة ثم ترمي الصغيرة، فيجبرك الخصم عليها بالآس.</li></ul>';
+  return h;
+}
+var HOME=[
+ {s:'les',t:'الأساسيات',d:'ست دروس مصورة: الورق، المزايدة، سير الأكلة، الاحتساب، المشاريع، الدبل.'},
+ {s:'buy',t:'حاسبة الشراء',d:'توزَّع عليك يد وورقة أرض، وتختار بس أو حكم أو صن، ثم ترى الأنسب وسببه.'},
+ {s:'drill',t:'تدريب على اللعب',d:'مواقف من منتصف الجولة: اختر الورقة المناسبة ثم اعرف التعليل.'},
+ {s:'sig',t:'التهريب والإشارات',d:'تعلّم ما تعنيه الأوراق التي يرميها شريكك، وتدرّب على قراءتها.'},
+ {s:'coach',t:'اللعب الموجّه',d:'تلميحات أثناء اللعب الفعلي، وتقييم لقراراتك في ملخص كل جولة.'}
+];
+function learnHTML(){
+  var L=S.learn,h='<section>';
+  if(!L.sec){
+    h+='<div class="card"><h2>تعلّم البلوت</h2><p>اختر قسمًا. التقدم يُحفظ على هذا الجهاز.</p></div>';
+    HOME.forEach(function(x){
+      var pr='';
+      if(x.s==='les'){var n=0;LES.forEach(function(q,i){if(L.done['les'+i])n++;});pr=dz(n)+' من '+dz(LES.length)+' دروس';}
+      else if(x.s==='coach')pr=S.set.coach?'مفعّل':'متوقف';
+      else{var st=L.st[x.s];pr=st[1]?dz(st[0])+' صحيحة من '+dz(st[1]):'لم تبدأ';}
+      h+='<button class="lcard" type="button" data-lrn="open" data-s="'+x.s+'"><b>'+x.t+'</b><span>'+x.d+'</span><i>'+pr+'</i></button>';
+    });
+    return h+'</section>';
+  }
+  var nmS={les:'الأساسيات',buy:'حاسبة الشراء',drill:'تدريب على اللعب',sig:'التهريب والإشارات',coach:'اللعب الموجّه'}[L.sec];
+  h+='<div class="row sp"><h2 style="margin:0">'+nmS+'</h2><button class="btn" type="button" data-lrn="home">رجوع</button></div>';
+  if(L.sec==='les'){
+    if(L.i<0){h+='<div class="lst">'+LES.map(function(q,i){return '<button class="lcard" type="button" data-lrn="les" data-i="'+i+'"><b>'+dz(i+1)+'. '+q.t+'</b><i>'+(L.done['les'+i]?'تم':'')+'</i></button>';}).join('')+'</div>';}
+    else{var q=LES[L.i];h+='<div class="card"><h2>'+q.t+'</h2><div class="lb">'+q.b()+'</div></div><div class="ctl">'+(L.i>0?'<button class="btn" type="button" data-lrn="prev">السابق</button>':'')+'<button class="btn lg pri" type="button" data-lrn="ldone">'+(L.i<LES.length-1?'تم، التالي':'تم')+'</button></div>';}
+  }
+  else if(L.sec==='buy')h+='<div class="card">'+buyHTML()+'</div>';
+  else if(L.sec==='drill')h+='<div class="card">'+drillHTML()+'</div>';
+  else if(L.sec==='sig')h+='<div class="card">'+sigHTML()+'</div>';
+  else if(L.sec==='coach'){
+    h+='<div class="card"><p>عند تفعيله يظهر زر «تلميح» في اللعبة عند دورك، فيريك الأفضل مع السبب دون أن يلعب عنك. وفي ملخص الجولة تُعرض القرارات التي خالفت الاقتراح.</p><div class="row">'+pillRow('data-lrn="coach" data-v',[[1,'مفعّل'],[0,'متوقف']],S.set.coach?1:0)+'</div><p class="small">ابدأ مباراة من تبويب اللعبة لتجربته.</p></div>';
+  }
+  return h+'</section>';
+}
+function lrn(d,el){
+  var L=S.learn;
+  switch(d.lrn){
+    case 'open':L.sec=d.s;L.i=-1;if(d.s==='buy')newBuy();if(d.s==='drill')newDrill();if(d.s==='sig')newSig();break;
+    case 'home':L.sec='';break;
+    case 'les':L.i=+d.i;break;
+    case 'prev':L.i=Math.max(0,L.i-1);break;
+    case 'ldone':L.done['les'+L.i]=1;L.i=L.i<LES.length-1?L.i+1:-1;break;
+    case 'buy':if(BUY&&!BUY.ans){BUY.ans=d.v;var st=L.st.buy;st[1]++;if(d.v===BUY.rec||BUY.near[d.v])st[0]++;}break;
+    case 'buynext':newBuy();break;
+    case 'sigpick':if(SG&&SG.ans===null){SG.ans=+d.v;var s3=L.st.sig;s3[1]++;if(SG.ok.indexOf(SG.ans)>=0)s3[0]++;}break;
+    case 'signext':newSig();break;
+    case 'drillnext':newDrill();break;
+    case 'hint':var G=S.G;if(G&&G.phase==='play'&&G.turn===0){var b=strongPlay(G,0);G.hint={k:(G.hist||[]).length*10+G.trick.length,c:b,why:explain(G,0,b)};}break;
+    case 'coach':S.set.coach=d.v==='1';break;
+  }
+  save();renderView();
+}
+function lpick(c){
+  if(!DR||DR.ans!==null)return;DR.ans=c;var st=S.learn.st.drill;st[1]++;if(sameOut(DR.G,c,DR.best))st[0]++;save();renderView();
+}
+
 /* ---------- الحفظ والتشغيل ---------- */
 function save(){if(QUIET)return;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function after(){
@@ -643,7 +871,7 @@ function renderView(){
   $('btnDig').textContent='الأرقام: '+(S.digits==='ar'?'٣ ٢ ١':'1 2 3');
   Array.prototype.forEach.call(document.querySelectorAll('#tabs [data-t]'),function(b){b.setAttribute('aria-selected',String(b.dataset.t===S.tab));});
   $('view').className='cs-'+S.set.cs+' rw-'+S.set.rows+(S.set.col==='four'?' fc':'');
-  $('view').innerHTML=S.tab==='game'?gameHTML():S.tab==='hist'?histHTML():S.tab==='calc'?calcHTML():setHTML();
+  $('view').innerHTML=S.tab==='game'?gameHTML():S.tab==='hist'?histHTML():S.tab==='calc'?calcHTML():S.tab==='learn'?learnHTML():setHTML();
 }
 function render(){if(S.tab==='game')renderView();}
 function scoreStrip(a,b,wa,wb){
@@ -672,6 +900,7 @@ function gameHTML(){
   var myTurn=G.phase==='play'&&G.turn===0&&!AUTO&&S.set.illegal==='block',L=myTurn?legal(G,0):[];
   var dh=dispHand(G,G.hands[0]);
   h+='<div class="hand" style="--n:'+dh.length+'">'+dh.map(function(c,i){return cardHTML(c,myTurn?(L.indexOf(c)>=0?' ok':' off'):'',i);}).join('')+'</div>';
+  h+=coachBox(G);
   h+=ctlHTML(G)+'</section>';
   if(G.last)h+=summaryHTML(G);
   return h;
@@ -759,6 +988,7 @@ function summaryHTML(G){
   h+='<tr><td>المشاريع</td><td>'+dz(r.pr[0])+'</td><td>'+dz(r.pr[1])+'</td></tr>';
   if(!sun)h+='<tr><td>بلوت</td><td>'+dz(r.bl[0])+'</td><td>'+dz(r.bl[1])+'</td></tr>';
   h+='<tr><th>الناتج</th><th>'+dz(r.res[0])+'</th><th>'+dz(r.res[1])+'</th></tr></table>';
+  h+=coachSummary(G);
   if(L.projTxt)h+='<p class="small">المشاريع المحتسبة: '+esc(L.projTxt)+'</p>';
   if(rw.mult>1)h+='<p class="small">'+(rw.qahwa?'قهوة':['','','دبل','ثري','فور'][rw.mult])+': الفائز في الجولة أخذ كل نقاطها ×'+dz(rw.mult)+'.</p>';
   if(G.phase==='over'){var w=mw(G);h+='<p class="res"><b>انتهت المباراة: '+fw(w)+(G.qwin>=0?' بالقهوة':' '+dz(G.score[w])+' مقابل '+dz(G.score[1-w]))+'</b></p>';}
@@ -824,6 +1054,7 @@ function setHTML(){
   h+='<span class="lbl">الدبل في اللعبة ضد الجهاز</span><div class="row">'+pillRow('data-dbl',[[1,'مفعّل'],[0,'متوقف']],s.dbl?1:0)+'</div>';
   h+='<span class="lbl">بدء الجولة التالية تلقائياً بعد</span><div class="row">'+pillRow('data-nd',[[3,dz(3)+' ثوانٍ'],[6,dz(6)+' ثوانٍ'],[10,dz(10)+' ثوانٍ'],[0,'يدوياً']],s.nd)+'</div>';
   h+='<span class="lbl">أخطاء الخصوم الآليين (قطع يمكنك قيده)</span><div class="row">'+pillRow('data-ae',[[1,'مفعّل'],[0,'متوقف']],s.aierr?1:0)+'</div>';
+  h+='<span class="lbl">اللعب الموجّه (تلميحات وتقييم)</span><div class="row">'+pillRow('data-lrn="coach" data-v',[[1,'مفعّل'],[0,'متوقف']],s.coach?1:0)+'</div>';
   h+='<span class="lbl">التهريب (إشارات اللاعبين الآليين)</span><div class="row">'+pillRow('data-th',[[1,'مفعّل'],[0,'متوقف']],s.tahrib?1:0)+'</div>';
   h+='<span class="lbl">قبلك (أخذ الصن قبل المشتري)</span><div class="row">'+pillRow('data-qb',[[1,'مفعّل'],[0,'متوقف']],s.qablak?1:0)+'</div>';
   h+='<span class="lbl">الأشكل (إعطاء الورقة للشريك)</span><div class="row">'+pillRow('data-ash',[[1,'مفعّل'],[0,'متوقف']],s.ashkal?1:0)+'</div>';
@@ -874,6 +1105,8 @@ document.addEventListener('click',function(e){
   if(el.closest('#tabs')&&d.t){S.tab=d.t;save();renderView();return;}
   if(el.id==='btnDig'){S.digits=S.digits==='ar'?'en':'ar';save();renderView();return;}
   if(!el.closest('#view'))return;
+  if(d.lrn){lrn(d,el);return;}
+  if(d.c!==undefined&&el.closest('.lhand')){lpick(+d.c);return;}
   /* اللعبة */
   if(d.c!==undefined&&el.classList.contains('cd')&&G&&G.phase==='play'&&G.turn===0&&el.closest('.hand')){
     var c=+d.c;if(legal(G,0).indexOf(c)<0){if(S.set.illegal==='allow')playCard(0,c,true);return;}
@@ -952,7 +1185,7 @@ function load(){
   try{
     var o=JSON.parse(localStorage.getItem(KEY)||'{}');
     if(o.digits==='en')S.digits='en';
-    if(['game','hist','calc','set'].indexOf(o.tab)>=0)S.tab=o.tab;
+    if(['game','hist','calc','set','learn'].indexOf(o.tab)>=0)S.tab=o.tab;
     var s=o.set||{};
     S.set.target=ni(s.target,20,1000,152);
     if(s.tie==='split')S.set.tie='split';
@@ -962,6 +1195,8 @@ function load(){
     if(s.qablak===false)S.set.qablak=false;
     if(s.tahrib===false)S.set.tahrib=false;
     if(s.aierr===false)S.set.aierr=false;
+    if(s.coach===true)S.set.coach=true;
+    if(o.learn&&typeof o.learn==='object'){var lo=o.learn,lt=lo.st||{};S.learn.done=(lo.done&&typeof lo.done==='object')?lo.done:{};['buy','drill','sig'].forEach(function(k){if(Array.isArray(lt[k])&&lt[k].length===2)S.learn.st[k]=[+lt[k][0]||0,+lt[k][1]||0];});if(['','les','buy','drill','sig','coach'].indexOf(lo.sec)>=0)S.learn.sec=lo.sec;}
     if([0,3,6,10].indexOf(s.nd)>=0)S.set.nd=s.nd;
     if(s.illegal==='block')S.set.illegal='block';
     if(s.dsun===true)S.set.dsun=true;
