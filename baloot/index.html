@@ -106,6 +106,21 @@ input.f.n{width:100px;text-align:center}
 .cs-xl .cd .ct{gap:0}
 .cs-xl .cd .ct .su{width:56cqw;height:56cqw}
 :root,body{overflow-x:clip}
+.edu{background:var(--card);border:2px solid var(--accent);border-radius:22px 10px 22px 10px;padding:12px 16px;margin:10px 0}
+.edu .eh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.edu .eh b{font:700 19px/1.5 var(--font)}.edu .eh span{color:var(--muted);font-size:14px;white-space:nowrap}
+.edu p{margin:6px 0;font-size:17px;line-height:1.95}
+.edu.fs2 p{font-size:20px}.edu.fs2 .eh b{font-size:22px}
+.edu .lc{width:calc((100% - 6px*3)/4);max-width:60px}
+.ebar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--soft);margin:10px 0 2px;direction:rtl}
+.ebar i{background:var(--accent);display:block}.ebar b{background:var(--red);display:block;opacity:.8}
+.ebl{display:flex;justify-content:space-between;font-size:15px;color:var(--muted)}
+.elog{margin-top:8px}.elog summary{cursor:pointer;padding:8px 0;color:var(--muted)}
+.elb{display:block;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 4px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}
+.elb.on{font-weight:700;color:var(--accent)}
+.eopen{background:var(--soft);border-radius:16px;padding:8px 12px;margin:8px 0}
+.eopen .orow{display:flex;align-items:center;gap:8px;margin-top:6px}.eopen .orow>span{flex:none;width:58px;font-size:14px}
+.eopen .lcr{flex:1;gap:3px;margin:0;flex-wrap:nowrap}.eopen .lc{width:12%;max-width:34px}
 .lhand{display:flex;justify-content:center;direction:ltr;container-type:inline-size;padding:14px 4px 8px;--w:min(86px,calc((100cqw - 8px)/(1 + (var(--n) - 1)*.58)))}
 .lhand .cd{width:var(--w);flex:none;--o:calc(var(--i) - (var(--n) - 1)/2);transform-origin:50% 120%;transform:translateY(calc(var(--o)*var(--o)*1.4px)) rotate(calc(var(--o)*2.6deg));margin-left:calc(var(--w)*-.42)}
 .lhand .cd:first-child{margin-left:0}
@@ -201,7 +216,7 @@ details.rules p,details.rules li{font-size:15px;margin:4px 0}
 var KEY='baloot-settings',DIG='٠١٢٣٤٥٦٧٨٩';
 function $(id){return document.getElementById(id);}
 var S={tab:'game',digits:'ar',
-  set:{target:152,tie:'loses',nt1:true,dbl:true,dsun:false,ashkal:true,qablak:true,aierr:true,coach:false,tahrib:true,nd:6,illegal:'allow',cs:'pips',col:'two',rows:'two',level:'med',speed:700,names:['لنا','لهم'],seats:['أنت','اليمين','الشريك','اليسار']},
+  set:{target:152,tie:'loses',nt1:true,dbl:true,dsun:false,ashkal:true,qablak:true,aierr:true,coach:false,edu:false,eduDet:'trick',eduOpen:false,eduFs:1,tahrib:true,nd:6,illegal:'allow',cs:'pips',col:'two',rows:'two',level:'med',speed:700,names:['لنا','لهم'],seats:['أنت','اليمين','الشريك','اليسار']},
   calc:{rounds:[],f:null},stats:{m:0,w:0,r:0,rw:0,hk:0,hkw:0,sn:0,snw:0},G:null};
 var AUTO=false,QUIET=false,T=0;
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -308,7 +323,7 @@ function bestProj(list){var b=null;list.forEach(function(p){if(!b||PRI[p.k]>PRI[
 
 /* ---------- محرك اللعبة ---------- */
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
-function sched(fn,ms){clearTimeout(T);T=setTimeout(fn,ms);}
+function sched(fn,ms){clearTimeout(T);T=setTimeout(function(){var G=S.G;if(S.set.edu&&G&&G.ep&&!AUTO)return;fn();},ms);}
 var DT=0;
 function dblTimer(){clearInterval(DT);DT=setInterval(function(){var G=S.G,e=$('dblT'),n=$('nxtT');if(!G||(!e&&!n)){clearInterval(DT);return;}if(e&&G.phase==='dbl')e.textContent=dz(Math.max(0,Math.ceil((G.dblEnd-Date.now())/1000)));if(n&&G.phase==='roundEnd')n.textContent=dz(Math.max(0,Math.ceil(((G.nextEnd||0)-Date.now())/1000)));if(!(G.phase==='dbl'||G.phase==='roundEnd'))clearInterval(DT);},250);}
 function sortHand(G,h){
@@ -419,7 +434,7 @@ var CP={easy:.3,med:.6,strong:.9};
 function playCard(seat,c,force){
   var G=S.G;if(G.phase!=='play'||G.turn!==seat)return false;
   var ill=false;if(legal(G,seat).indexOf(c)<0){if(!force)return false;ill=true;}
-  if(seat===0&&S.set.coach&&!ill&&!AUTO)coachLog(G,c);
+  if(seat===0&&(S.set.coach||S.set.edu)&&!ill&&!AUTO)coachLog(G,c);
   if(G.trickNo===0&&G.hands[seat].length===8){
     if(seat===0)G.pj[0]=G.pj[0].filter(function(q,i){return G.decl[i]!==false;});
     var an=G.pj[seat].map(function(q){return KN[q.k];});
@@ -669,11 +684,13 @@ function sameOut(G,c,b){
 }
 function coachLog(G,c){
   var b=strongPlay(G,0);if(!G.cl)G.cl=[];
-  G.cl.push({n:(G.hist||[]).length+1,c:c,b:b,why:explain(G,0,b),ok:sameOut(G,c,b)?1:0});
+  var okk=sameOut(G,c,b)?1:0;
+  G.cl.push({n:(G.hist||[]).length+1,c:c,b:b,why:explain(G,0,b),ok:okk});
+  if(G.es){G.es.n++;if(okk)G.es.ok++;else{var tg=expTag(G,0,c);G.es.tags[tg]=(G.es.tags[tg]||0)+1;}}
   G.hint=null;
 }
 function coachBox(G){
-  if(!S.set.coach||G.phase!=='play'||G.turn!==0)return '';
+  if(!(S.set.coach||S.set.edu)||G.phase!=='play'||G.turn!==0)return '';
   var k=(G.hist||[]).length*10+G.trick.length;
   if(G.hint&&G.hint.k===k)return '<div class="hint"><div class="lc">'+faceHTML(G.hint.c)+'</div><p><b>الأفضل: '+cn(G.hint.c)+'</b><br>'+esc(G.hint.why)+'</p></div>';
   return '<div class="ctl"><button class="btn" type="button" data-lrn="hint">تلميح</button></div>';
@@ -793,6 +810,7 @@ function sigHTML(){
   return h;
 }
 var HOME=[
+ {s:'edu',t:'مباراة تعليمية',d:'تلعب مباراة كاملة وبعد كل حركة تظهر بطاقة شرح ثابتة: لماذا فاز، وكم ربحت أو خسرت، وكيف احتُسبت الجولة.'},
  {s:'les',t:'الأساسيات',d:'ست دروس مصورة: الورق، المزايدة، سير الأكلة، الاحتساب، المشاريع، الدبل.'},
  {s:'buy',t:'حاسبة الشراء',d:'توزَّع عليك يد وورقة أرض، وتختار بس أو حكم أو صن، ثم ترى الأنسب وسببه.'},
  {s:'drill',t:'تدريب على اللعب',d:'مواقف من منتصف الجولة: اختر الورقة المناسبة ثم اعرف التعليل.'},
@@ -807,12 +825,13 @@ function learnHTML(){
       var pr='';
       if(x.s==='les'){var n=0;LES.forEach(function(q,i){if(L.done['les'+i])n++;});pr=dz(n)+' من '+dz(LES.length)+' دروس';}
       else if(x.s==='coach')pr=S.set.coach?'مفعّل':'متوقف';
+      else if(x.s==='edu')pr=S.set.edu?'مفعّل':'متوقف';
       else{var st=L.st[x.s];pr=st[1]?dz(st[0])+' صحيحة من '+dz(st[1]):'لم تبدأ';}
       h+='<button class="lcard" type="button" data-lrn="open" data-s="'+x.s+'"><b>'+x.t+'</b><span>'+x.d+'</span><i>'+pr+'</i></button>';
     });
     return h+'</section>';
   }
-  var nmS={les:'الأساسيات',buy:'حاسبة الشراء',drill:'تدريب على اللعب',sig:'التهريب والإشارات',coach:'اللعب الموجّه'}[L.sec];
+  var nmS={edu:'مباراة تعليمية',les:'الأساسيات',buy:'حاسبة الشراء',drill:'تدريب على اللعب',sig:'التهريب والإشارات',coach:'اللعب الموجّه'}[L.sec];
   h+='<div class="row sp"><h2 style="margin:0">'+nmS+'</h2><button class="btn" type="button" data-lrn="home">رجوع</button></div>';
   if(L.sec==='les'){
     if(L.i<0){h+='<div class="lst">'+LES.map(function(q,i){return '<button class="lcard" type="button" data-lrn="les" data-i="'+i+'"><b>'+dz(i+1)+'. '+q.t+'</b><i>'+(L.done['les'+i]?'تم':'')+'</i></button>';}).join('')+'</div>';}
@@ -821,10 +840,20 @@ function learnHTML(){
   else if(L.sec==='buy')h+='<div class="card">'+buyHTML()+'</div>';
   else if(L.sec==='drill')h+='<div class="card">'+drillHTML()+'</div>';
   else if(L.sec==='sig')h+='<div class="card">'+sigHTML()+'</div>';
+  else if(L.sec==='edu')h+='<div class="card">'+eduSetHTML()+'</div>';
   else if(L.sec==='coach'){
     h+='<div class="card"><p>عند تفعيله يظهر زر «تلميح» في اللعبة عند دورك، فيريك الأفضل مع السبب دون أن يلعب عنك. وفي ملخص الجولة تُعرض القرارات التي خالفت الاقتراح.</p><div class="row">'+pillRow('data-lrn="coach" data-v',[[1,'مفعّل'],[0,'متوقف']],S.set.coach?1:0)+'</div><p class="small">ابدأ مباراة من تبويب اللعبة لتجربته.</p></div>';
   }
   return h+'</section>';
+}
+function eduSetHTML(){
+  var h='<p>تلعب مباراة عادية ضد ثلاثة لاعبين آليين، لكنها لا تتقدم وحدها. بعد كل حركة مهمة تظهر بطاقة شرح تبقى حتى تضغط «التالي»، وتشرح: من فاز ولماذا، وكم بنطًا ربحت أو خسرت، وكيف احتُسبت الجولة، ولماذا نجح المشتري أو خسر.</p>';
+  h+='<span class="lbl">مستوى التوقف</span><div class="row">'+pillRow('data-lrn="eo" data-k="eduDet" data-v',[['trick','بعد كل أكلة'],['card','بعد كل ورقة']],S.set.eduDet)+'</div>';
+  h+='<span class="lbl">إظهار أوراق الآخرين</span><div class="row">'+pillRow('data-lrn="eo" data-k="eduOpen" data-v',[[1,'مفعّل'],[0,'متوقف']],S.set.eduOpen?1:0)+'</div>';
+  h+='<span class="lbl">حجم خط الشرح</span><div class="row">'+pillRow('data-lrn="eo" data-k="eduFs" data-v',[[1,'عادي'],[2,'كبير']],S.set.eduFs)+'</div>';
+  h+='<div class="ctl"><button class="btn lg pri" type="button" data-lrn="edustart">'+(S.set.edu?'ابدأ مباراة تعليمية جديدة':'ابدأ مباراة تعليمية')+'</button>'+(S.set.edu?'<button class="btn" type="button" data-lrn="eduoff">إيقاف الوضع التعليمي</button>':'')+'</div>';
+  h+='<p class="small">في المباراة: زر «السابق» يعيد قراءة الشرح السابق، وزر «تراجع عن حركتك» يعيدك إلى دورك لتجرب ورقة أخرى، وسجل الجولة يعرض كل الخطوات.</p>';
+  return h;
 }
 function lrn(d,el){
   var L=S.learn;
@@ -841,11 +870,261 @@ function lrn(d,el){
     case 'drillnext':newDrill();break;
     case 'hint':var G=S.G;if(G&&G.phase==='play'&&G.turn===0){var b=strongPlay(G,0);G.hint={k:(G.hist||[]).length*10+G.trick.length,c:b,why:explain(G,0,b)};}break;
     case 'coach':S.set.coach=d.v==='1';break;
+    case 'eo':S.set[d.k]=d.k==='eduDet'?d.v:d.k==='eduFs'?+d.v:d.v==='1';break;
+    case 'eduoff':S.set.edu=false;break;
+    case 'edustart':S.set.edu=true;S.tab='game';save();newMatch();return;
   }
   save();renderView();
 }
 function lpick(c){
   if(!DR||DR.ans!==null)return;DR.ans=c;var st=S.learn.st.drill;st[1]++;if(sameOut(DR.G,c,DR.best))st[0]++;save();renderView();
+}
+
+/* ---------- المباراة التعليمية ---------- */
+var SNAP=[];
+var ETAG={lead:'افتتاح الأكلة',win:'كسب الأكلة',give:'إعطاء الشريك نقاطًا',dump:'التخلص من ورقة'};
+function tnm(t){return S.set.names[t];}
+function expTag(G,seat,c){
+  var t=G.trick;if(!t.length)return 'lead';
+  var cw=winnerOf(G,t),cwc=t.filter(function(x){return x.s===cw;})[0].c,led=su(t[0].c);
+  if(beats(G,c,cwc,led))return 'win';
+  return cw===(seat+2)%4?'give':'dump';
+}
+function eduEv(G,ev,pause){
+  if(!S.set.edu||!G)return;
+  if(!G.eh)G.eh=[];
+  G.eh.push(ev);G.ei=G.eh.length-1;
+  if(pause!==false)G.ep=1;
+}
+function sigMean(G,seat){
+  var w=sigWants(G,seat,0),mx=Math.max.apply(null,w);
+  if(mx<2)return '';
+  var n=[];for(var q=0;q<4;q++)if(w[q]>=mx-.01)n.push(SN[q].replace(/^ال/,''));
+  return 'رمى من غير النوع المفتوح، وهذه إشارة تهريب لشريكه: يريد '+n.join(' أو ')+'.';
+}
+function buyRec(hand,fl){
+  var vs=evalSun(hand,fl),vh=evalHokm(hand,su(fl),fl),th=TH.strong,rec=vs>=th.s?'sun':(vh>=th.h?'hokm':'pass');
+  return {rec:rec,vs:vs,vh:vh};
+}
+function bidLabel(t){return {pass:'بس',hokm:'حكم',sun:'صن',thani:'ثاني',shakkal:'أشكل',qabl:'قبلك'}[t]||t;}
+function bidMeaning(G,seat,t,suit,rd){
+  var l=[],fs=SN[su(G.floor)].replace(/^ال/,'');
+  if(t==='pass')l.push('بس تعني أنه لا يشتري في هذه الدورة ويترك الفرصة لمن بعده.');
+  else if(t==='hokm')l.push('حكم: يشتري بنوع ورقة الأرض ('+fs+')، وتصبح أوراقه من هذا النوع هي الحكم. ويأخذ ورقة الأرض.');
+  else if(t==='sun')l.push('صن: لا يوجد حكم، وتُلعب الأكلات بالأقوى من النوع المفتوح فقط. ويأخذ ورقة الأرض.');
+  else if(t==='thani')l.push('ثاني: يشتري حكمًا بنوع آخر غير نوع الأرض ('+(suit!=null?SN[suit].replace(/^ال/,''):'')+').');
+  else if(t==='shakkal')l.push('أشكل: يعطي ورقة الأرض لشريكه ويلعبان صنًا، والشريك هو المشتري.');
+  else if(t==='qabl')l.push('قبلك: أخذ الصن ممن اشترى بعده، لأنه مرّر قبله وله حق الأولوية.');
+  return l;
+}
+var bid0=bid;
+bid=function(seat,t,suit){
+  var G=S.G;
+  if(!S.set.edu||!G||G.phase!=='bid'||bidSeat(G)!==seat)return bid0(seat,t,suit);
+  if(seat===0)G.ep=0;
+  var hand=G.hands[seat].slice(),fl=G.floor,rd=G.round,hasOvr=!!(G.ovr&&G.ovr.length),ph=G.phase;
+  var pre=rd===1&&!hasOvr?buyRec(hand,fl):null;
+  bid0(seat,t,suit);
+  var lines=[],ttl=nm(seat)+': '+bidLabel(hasOvr&&t==='sun'?'qabl':t);
+  lines=lines.concat(bidMeaning(G,seat,hasOvr&&t==='sun'?'qabl':t,suit,rd));
+  var th=TH.strong;
+  if(pre){
+    if(seat===0){
+      var nm3={sun:'صن',hokm:'حكم',pass:'بس',shakkal:'أشكل'},ch=t==='shakkal'?'sun':t;
+      lines.push(ch===pre.rec?'قرارك مناسب ليدك.':'الأنسب ليدك: '+nm3[pre.rec]+'.');
+      lines.push('قوة يدك في الصن '+dz(pre.vs.toFixed(1))+' (تحتاج '+dz(th.s)+' للشراء صنًا)، وفي الحكم '+dz(pre.vh.toFixed(1))+' (تحتاج '+dz(th.h)+' للشراء حكمًا).');
+    }else{
+      lines.push('قوة يده تقريبًا: صن '+dz(pre.vs.toFixed(1))+' وحكم '+dz(pre.vh.toFixed(1))+'. يشتري صنًا إذا بلغت قوته نحو '+dz(th.s)+'، وحكمًا إذا بلغت نحو '+dz(th.h)+'.');
+    }
+  }
+  if(G.phase==='redeal')lines.push('مرّر الجميع مرتين، فتُعاد الجولة بموزّع جديد.');
+  else if(G.phase==='play'||G.phase==='dbl')lines.push('انتهت المزايدة. المشتري: '+nm(G.buyer)+' ('+(G.mode==='sun'?'صن':'حكم '+SN[G.trump].replace(/^ال/,''))+'). وُزّعت الأوراق الباقية فصار مع كل لاعب 8 أوراق.');
+  else if(G.round===2&&rd===1)lines.push('انتهت الدورة الأولى دون شراء، وتبدأ الدورة الثانية: ثاني أو صن.');
+  eduEv(G,{t:ttl,l:lines,cards:seat===0?hand.map(function(c){return {c:c};}).concat([{c:fl,x:'الأرض'}]):[{c:fl,x:'الأرض'}]});
+  if(!QUIET){render();save();}
+};
+var raise0=raise,declineRaise0=declineRaise;
+raise=function(){
+  var G=S.G;if(!S.set.edu||!G||G.phase!=='dbl')return raise0();
+  G.ep=0;var T=dblTeam(G),lv=G.dbl;
+  raise0();
+  eduEv(G,{t:'طلب '+RN[Math.min(lv,4)],l:[tnm(T)+' طلب '+RN[Math.min(lv,4)]+(lv===4?' (قهوة)':'')+'.','معنى الدبل: إن فاز بالجولة الطالب ضاعفت كل نقاطها، وإن فاز المشتري ضاعفت له.','المشاريع والأوراق تتضاعف، أما البلوت فلا يتضاعف.']});
+  if(!QUIET){render();save();}
+};
+declineRaise=function(){
+  var G=S.G;if(!S.set.edu||!G||G.phase!=='dbl')return declineRaise0();
+  G.ep=0;var lv=G.dbl;declineRaise0();
+  eduEv(G,{t:lv>1?'اتفاق على '+['','','الدبل','الثري','الفور'][lv]:'بلا دبل',l:[lv>1?'لم يرد الطرف الآخر على آخر طلب، فتُلعب الجولة بمضاعف ×'+dz(lv)+'.':'لم يطلب أحد الدبل، فتُلعب الجولة بنقاطها العادية.']},true);
+  if(!QUIET){render();save();}
+};
+function trickLines(G,cardLine){
+  var t=G.trick,w=winnerOf(G,t),wc=t.filter(function(x){return x.s===w;})[0].c,led=su(t[0].c),p=0,parts=[],last=G.trickNo===7;
+  t.forEach(function(x){var v=pt(G,x.c);p+=v;parts.push(dz(v));});
+  var anyT=G.mode==='hokm'&&t.some(function(x){return isT(G,x.c);}),why;
+  if(anyT&&isT(G,wc)&&!isT(G,t[0].c))why='قُطعت الأكلة بالحكم، وأعلى حكم فيها '+cn(wc)+' فأخذها '+nm(w)+'.';
+  else if(anyT)why='الحكم مفتوح، وأعلى حكم فيها '+cn(wc)+' فأخذها '+nm(w)+'.';
+  else why='أعلى ورقة من النوع المفتوح ('+SN[led].replace(/^ال/,'')+') هي '+cn(wc)+' فأخذها '+nm(w)+'. الأوراق من نوع آخر لا تكسب.';
+  var tp=p+(last?10:0),T=tm(w),tk=[G.taken[0]+(T===0?tp:0),G.taken[1]+(T===1?tp:0)],ws=[G.tricksWon[0]+(T===0?1:0),G.tricksWon[1]+(T===1?1:0)];
+  var l=[];if(cardLine)l.push(cardLine);
+  l.push(why);
+  l.push('نقاط الأكلة: '+parts.join(' + ')+' = '+dz(p)+(last?'، ومعها 10 للأكلة الأخيرة = '+dz(tp):'')+'.');
+  l.push(T===0?'ربح فريقك '+dz(tp)+' بنطًا في هذه الأكلة.':'ذهبت '+dz(tp)+' بنطًا للخصم في هذه الأكلة.');
+  var mine=(G.cl||[]).filter(function(x){return x.n===G.trickNo+1;});
+  mine.forEach(function(x){
+    if(x.ok)l.push('حركتك ('+cn(x.c)+') مناسبة. '+x.why);
+    else{
+      var s='حركتك ('+cn(x.c)+') لم تكن الأفضل. الأفضل: '+cn(x.b)+'. '+x.why;
+      if(t.length===4&&t[3].s===0){
+        var alt=t.slice(0,3).concat([{s:0,c:x.b}]),aw=winnerOf(G,alt),ap=0;alt.forEach(function(y){ap+=pt(G,y.c);});ap+=last?10:0;
+        s+=' ولو لعبتها لأخذ '+(tm(aw)===0?'فريقك':'الخصم')+' الأكلة بـ '+dz(ap)+' بنطًا بدل '+dz(tp)+' ('+(tm(aw)===0?'وكان فريقك سيأخذها':'ولكان الخصم أخذها')+').';
+      }
+      l.push(s);
+    }
+  });
+  var tot=G.mode==='sun'?130:162;
+  l.push('الإجمالي حتى الآن: '+tnm(0)+' '+dz(tk[0])+' و'+tnm(1)+' '+dz(tk[1])+' من '+dz(tot)+' بنطًا. الأكلات: '+tnm(0)+' '+dz(ws[0])+' و'+tnm(1)+' '+dz(ws[1])+'.');
+  return {t:'الأكلة '+dz(G.trickNo+1)+': أخذها '+nm(w),l:l,cards:t.map(function(x){return {c:x.c,x:nm(x.s)};}),bar:tk,mx:tot};
+}
+var playCard0=playCard;
+playCard=function(seat,c,force){
+  var G=S.G;
+  if(!S.set.edu||!G||G.phase!=='play'||G.turn!==seat)return playCard0(seat,c,force);
+  if(seat===0)G.ep=0;
+  var why=explain(G,seat,c),tag=expTag(G,seat,c),pre=G.trick.length;
+  var ok=playCard0(seat,c,force);
+  if(!ok||G.phase==='roundEnd'||G.phase==='over'||G.phase==='idle')return ok;
+  var detCard=S.set.eduDet==='card',head=nm(seat)+' لعب '+cn(c)+'.',extra=[];
+  if(seat!==0){extra.push(why);var sm=pre?sigMean(G,seat):'';if(G.sig&&G.sig[seat]&&G.sig[seat].length&&pre&&su(c)!==su(G.trick[0].c)&&!(G.mode==='hokm'&&isT(G,c))&&sm)extra.push(sm);}
+  else{var lg=(G.cl||[]).filter(function(x){return x.c===c;}).pop();if(lg)extra.push(lg.ok?'حركتك مناسبة. '+lg.why:'الأفضل كان '+cn(lg.b)+'. '+lg.why);}
+  if(G.phase==='trickEnd'){
+    var ev=trickLines(G,detCard?head+' '+extra.join(' '):'');
+    eduEv(G,ev);
+  }else if(detCard){
+    eduEv(G,{t:nm(seat)+' لعب '+cn(c),l:[head].concat(extra),cards:G.trick.map(function(x){return {c:x.c,x:nm(x.s)};})});
+  }
+  if(!QUIET){render();save();}return ok;
+};
+var resolveTrick0=resolveTrick;
+resolveTrick=function(){
+  var G=S.G;if(!G||G.phase!=='trickEnd')return;
+  var first=G.trickNo===0;
+  resolveTrick0();
+  if(!S.set.edu||G.phase==='roundEnd'||G.phase==='over')return;
+  if(first&&G.pj&&G.pj.some(function(a){return a.length;}))eduProj(G);
+  if(!QUIET){render();save();}
+};
+function eduProj(G){
+  var l=[],best=[null,null];
+  for(var s=0;s<4;s++)if(G.pj[s].length){l.push(nm(s)+' أعلن: '+G.pj[s].map(pjName).join('، ')+'.');var b=bestProj(G.pj[s]);if(b&&(!best[tm(s)]||PRI[b.k]>PRI[best[tm(s)].k]||(PRI[b.k]===PRI[best[tm(s)].k]&&b.top>best[tm(s)].top)))best[tm(s)]=b;}
+  if(best[0]&&best[1])l.push('يُقارن أقوى مشروع عند كل فريق: '+tnm(0)+' ('+pjName(best[0])+') مقابل '+tnm(1)+' ('+pjName(best[1])+'). الأقوى يأخذ كل مشاريع فريقه، والآخر لا يُحتسب له شيء.');
+  else l.push('لا مشروع عند الفريق الآخر، فتُحتسب كل مشاريع هذا الفريق.');
+  l.push(G.projTxt?'المحتسب: '+G.projTxt+' = '+dz(G.projGP[0]+G.projGP[1])+' نقطة لعب.':'لم يُحتسب مشروع.');
+  eduEv(G,{t:'المشاريع',l:l});
+}
+var endRound0=endRound;
+endRound=function(w,pen){
+  var G=S.G;endRound0(w,pen);
+  if(!S.set.edu||!G||!G.last)return;
+  var L=G.last,r=L.r,res=L.res,sun=L.mode==='sun',b=L.buyer>=0?tm(L.buyer):r.buyer,o=1-b,l=[];
+  if(G.es){G.es.rounds.push(res.res.slice());}
+  if(L.pen>=0){l.push('انتهت الجولة بسبب القطع أو القيد: خسر '+tnm(L.pen)+' لأن لاعبه خالف القواعد، فأخذ الفريق الآخر كل نقاط الجولة.');}
+  else{
+    l.push('أبناط الأوراق: '+tnm(0)+' '+dz(r.raw[0])+' و'+tnm(1)+' '+dz(r.raw[1])+' (المجموع '+dz(sun?130:162)+'، وفيه 10 للأكلة الأخيرة).');
+    l.push('تحويل الأبناط إلى نقاط لعب (الجولة كلها '+dz(sun?26:16)+' نقطة'+(sun?'، والصن يُضاعف الأبناط قبل التحويل':'')+'): '+tnm(0)+' '+dz(res.cg[0])+' و'+tnm(1)+' '+dz(res.cg[1])+'.');
+    if(r.kab!=null)l.push('كبوت: أخذ '+tnm(r.kab)+' الأكلات الثماني كلها، فنال '+dz(sun?44:25)+' نقطة بدل التوزيع العادي.');
+    l.push('المشاريع: '+tnm(0)+' '+dz(res.pr[0])+' و'+tnm(1)+' '+dz(res.pr[1])+(L.projTxt?' ('+L.projTxt+')':'')+'.');
+    if(!sun)l.push('البلوت: '+tnm(0)+' '+dz(res.bl[0])+' و'+tnm(1)+' '+dz(res.bl[1])+'. (لا يتضاعف ولا يُحسب ضمن مقارنة المشتري).');
+    var sb=res.cg[b]+res.pr[b],so=res.cg[o]+res.pr[o];
+    l.push('اختبار المشتري ('+tnm(b)+'): مجموعه من الأوراق والمشاريع '+dz(sb)+' مقابل '+dz(so)+' للخصم.');
+    if(res.buyerWon)l.push('نجح المشتري لأن مجموعه أكبر من مجموع الخصم، فيأخذ كل فريق نقاطه.');
+    else{
+      l.push('خسر المشتري: كان يحتاج أن يتجاوز مجموع الخصم ('+dz(so)+')'+(sb===so?'، والتعادل يُحسب عليه':' ونقص عنه '+dz(so-sb)+' نقطة لعب (نحو '+dz((so-sb)*(sun?5:10))+' بنطًا)')+'. فأخذ الخصم كل نقاط الجولة '+dz(res.cg[0]+res.cg[1]+res.pr[0]+res.pr[1])+' والمشتري لا يأخذ إلا بلوته.');
+    }
+    if(r.mult>1)l.push('الدبل: '+(res.qahwa>=0?'قهوة':['','','دبل','ثري','فور'][r.mult])+'. الفائز أخذ كل نقاط الجولة مضروبة في '+dz(r.mult)+'.');
+  }
+  l.push('الناتج: '+tnm(0)+' '+dz(res.res[0])+' و'+tnm(1)+' '+dz(res.res[1])+'. الإجمالي: '+dz(G.score[0])+' - '+dz(G.score[1])+' (الهدف '+dz(S.set.target)+').');
+  eduEv(G,{t:'نهاية الجولة '+dz(G.rounds),l:l,bar:r.raw.slice(),mx:sun?130:162});
+  if(G.phase==='over'){
+    var es=G.es||{n:0,ok:0,tags:{},rounds:[]},sl=[];
+    var w2=mw(G);
+    sl.push('انتهت المباراة: '+(G.qwin>=0?'فاز '+tnm(G.qwin)+' بالقهوة.':'فاز '+tnm(w2)+' '+dz(G.score[w2])+' مقابل '+dz(G.score[1-w2])+'.'));
+    sl.push('عدد الجولات: '+dz(G.rounds)+'.');
+    if(es.n)sl.push('قراراتك في اللعب: '+dz(es.ok)+' من '+dz(es.n)+' وافقت الاقتراح ('+dz(Math.round(es.ok/es.n*100))+'%).');
+    var tg=Object.keys(es.tags).sort(function(a,b2){return es.tags[b2]-es.tags[a];});
+    if(tg.length)sl.push('أكثر مواضع خالفت فيها الاقتراح: '+tg.slice(0,3).map(function(k){return ETAG[k]+' ('+dz(es.tags[k])+')';}).join('، ')+'.');
+    es.rounds.forEach(function(x,i){sl.push('الجولة '+dz(i+1)+': '+tnm(0)+' '+dz(x[0])+' - '+tnm(1)+' '+dz(x[1]));});
+    eduEv(G,{t:'ملخص المباراة',l:sl});
+  }
+  if(!QUIET){render();save();}
+};
+var startRound0=startRound;
+startRound=function(){
+  startRound0();
+  var G=S.G;SNAP.length=0;
+  if(!S.set.edu||!G||G.phase!=='bid')return;
+  G.eh=[];G.ei=0;G.ep=0;
+  eduEv(G,{t:'بداية الجولة '+dz((G.rounds||0)+1),l:['الموزّع: '+nm(G.dealer)+'، وتبدأ المزايدة من '+nm(nx(G.dealer))+'.','وُزّعت 5 أوراق لكل لاعب، وكُشفت ورقة الأرض. ورقك وورقة الأرض أدناه.','ستظهر بعد كل حركة بطاقة شرح لا تختفي حتى تضغط التالي.'],cards:G.hands[0].map(function(c){return {c:c};}).concat([{c:G.floor,x:'الأرض'}])},false);
+  if(!QUIET)render();
+};
+var newMatch0=newMatch;
+newMatch=function(){
+  S.G={qwin:-1,score:[0,0],dealer:Math.floor(Math.random()*4),rounds:0,phase:'idle',es:{n:0,ok:0,tags:{},rounds:[]}};
+  startRound();
+};
+function eduSnap(G){
+  if(!S.set.edu||!G||G.phase!=='play'||G.turn!==0)return;
+  var k=G.trickNo*10+G.trick.length;
+  if(SNAP.length&&SNAP[SNAP.length-1].k===k)return;
+  SNAP.push({k:k,j:JSON.stringify(G)});if(SNAP.length>40)SNAP.shift();
+}
+function eduUndo(){
+  var G=S.G;if(!G||!SNAP.length)return;
+  var k=G.trickNo*10+G.trick.length,top=SNAP[SNAP.length-1];
+  if(G.phase==='play'&&G.turn===0&&top.k===k){SNAP.pop();top=SNAP[SNAP.length-1];}
+  if(!top)return;
+  S.G=JSON.parse(top.j);S.G.ep=0;S.G.ei=Math.max(0,(S.G.eh||[]).length-1);
+  after();
+}
+function eduNav(d){
+  var G=S.G;if(!G)return;var n=(G.eh||[]).length;
+  if(d.edu==='prev')G.ei=Math.max(0,(G.ei||0)-1);
+  else if(d.edu==='go')G.ei=Math.max(0,Math.min(n-1,+d.i));
+  else if(d.edu==='next'){
+    if((G.ei||0)<n-1)G.ei=(G.ei||0)+1;
+    else if(G.ep){
+      G.ep=0;
+      if(G.phase==='redeal'){startRound();return;}
+      if(G.phase==='roundEnd'){nextRound();return;}
+      after();return;
+    }
+  }
+  else if(d.edu==='undo'){eduUndo();return;}
+  save();renderView();
+}
+function eduPanel(G){
+  if(!S.set.edu)return '';
+  var eh=G.eh||[],fs=S.set.eduFs===2?' fs2':'';
+  if(!eh.length)return '<div class="edu'+fs+'"><div class="eh"><b>المباراة التعليمية</b></div><p>يظهر الشرح هنا بعد كل حركة.</p></div>';
+  var i=Math.min(G.ei||0,eh.length-1),e=eh[i],atEnd=i===eh.length-1,h='<div class="edu'+fs+'"><div class="eh"><b>'+esc(e.t)+'</b><span>'+dz(i+1)+' / '+dz(eh.length)+'</span></div><div class="eb">';
+  e.l.forEach(function(p){h+='<p>'+esc(p)+'</p>';});
+  if(e.cards&&e.cards.length)h+='<div class="lcr">'+e.cards.map(function(x){return lc(x.c,x.x?esc(x.x):'');}).join('')+'</div>';
+  if(e.bar){var a=e.bar[0],b=e.bar[1],mx=e.mx||Math.max(1,a+b);h+='<div class="ebar"><i style="width:'+Math.round(a/mx*100)+'%"></i><b style="width:'+Math.round(b/mx*100)+'%"></b></div><div class="ebl"><span>'+esc(tnm(0))+' '+dz(a)+'</span><span>'+esc(tnm(1))+' '+dz(b)+'</span></div>';}
+  h+='</div>';
+  if(G.phase==='dbl'&&dblTeam(G)===0&&!AUTO)h+='<p><b>دورك في قرار الدبل: اضغط زر الدبل في الأعلى لتطلبه، أو اضغط هنا لتمتنع.</b></p><div class="ctl"><button class="btn lg" type="button" data-act="decline">'+(G.dbl>1?'لا أرد':'بلا دبل')+'</button></div>';
+  h+='<div class="ctl">';
+  h+='<button class="btn" type="button" data-edu="prev"'+(i===0?' disabled':'')+'>السابق</button>';
+  var lab=!atEnd?'التالي':(G.ep?(G.phase==='roundEnd'?'الجولة التالية':G.phase==='over'?'تم':'متابعة'):'العب أنت');
+  h+='<button class="btn lg pri" type="button" data-edu="next"'+(atEnd&&!G.ep?' disabled':'')+'>'+lab+'</button>';
+  if(SNAP.length&&G.phase!=='over')h+='<button class="btn" type="button" data-edu="undo">تراجع عن حركتك</button>';
+  h+='</div>';
+  if(eh.length>1)h+='<details class="elog"><summary>سجل الجولة</summary>'+eh.map(function(x,k){return '<button type="button" class="elb'+(k===i?' on':'')+'" data-edu="go" data-i="'+k+'">'+dz(k+1)+'. '+esc(x.t)+'</button>';}).join('')+'</details>';
+  return h+'</div>';
+}
+function eduOpenHTML(G){
+  if(!S.set.edu||!S.set.eduOpen||!G||!G.hands)return '';
+  var h='<div class="eopen"><b>أوراق الآخرين</b>';
+  [1,2,3].forEach(function(s){h+='<div class="orow"><span>'+esc(nm(s))+'</span><div class="lcr">'+dispHand(G,G.hands[s]).map(function(c){return lc(c);}).join('')+'</div></div>';});
+  return h+'</div>';
 }
 
 /* ---------- الحفظ والتشغيل ---------- */
@@ -856,12 +1135,13 @@ function after(){
 }
 function tick(){
   var G=S.G;if(!G)return;
+  if(S.set.edu){eduSnap(G);if(G.ep)return;}
   var sp=S.set.speed;
   if(G.phase==='bid'){var s=bidSeat(G);if(s!==0||AUTO)sched(function(){aiBid(s);},sp);}
   else if(G.phase==='play'){var u=G.turn;if(u!==0||AUTO)sched(function(){aiMove(G,u);},sp);}
-  else if(G.phase==='dbl'){if(dblTeam(G)!==0||AUTO)sched(aiDbl,sp+300);else{sched(declineRaise,Math.max(0,(G.dblEnd||0)-Date.now()));dblTimer();}}
+  else if(G.phase==='dbl'){if(dblTeam(G)!==0||AUTO)sched(aiDbl,sp+300);else if(!S.set.edu){sched(declineRaise,Math.max(0,(G.dblEnd||0)-Date.now()));dblTimer();}}
   else if(G.phase==='trickEnd')sched(resolveTrick,sp+650);
-  else if(G.phase==='roundEnd'&&S.set.nd>0){if(!G.nextEnd||G.nextEnd<Date.now()-100000)G.nextEnd=Date.now()+S.set.nd*1000;sched(nextRound,Math.max(0,G.nextEnd-Date.now()));dblTimer();}
+  else if(G.phase==='roundEnd'&&S.set.nd>0&&!S.set.edu){if(!G.nextEnd||G.nextEnd<Date.now()-100000)G.nextEnd=Date.now()+S.set.nd*1000;sched(nextRound,Math.max(0,G.nextEnd-Date.now()));dblTimer();}
 }
 
 /* ---------- الواجهة ---------- */
@@ -897,6 +1177,7 @@ function gameHTML(){
   h+='<p class="msg" aria-live="polite">'+esc(G.msg||'')+'</p>';
   if(G.phase==='bid'&&G.ovr&&G.ovr.length&&G.pend)h+='<p class="msg"><b>المشتري: '+esc(nm(G.pend.s))+' · '+(G.pend.k==='sun'?(G.pend.r!==G.pend.s?'أشكل (صن)':'صن'):'حكم '+SN[G.round===1?su(G.floor):G.thaniSuit])+'</b>'+(G.ovr[0]===0?' · دورك: قبلك لتأخذها صناً قبله، أو بس':'')+'</p>';
   else if(G.phase==='bid'&&G.hokmBid>=0)h+='<p class="msg"><b>المشتري: '+esc(nm(G.hokmBid))+' · حكم '+SN[G.round===1?su(G.floor):G.thaniSuit]+'</b></p>';
+  h+=eduPanel(G)+eduOpenHTML(G);
   var myTurn=G.phase==='play'&&G.turn===0&&!AUTO&&S.set.illegal==='block',L=myTurn?legal(G,0):[];
   var dh=dispHand(G,G.hands[0]);
   h+='<div class="hand" style="--n:'+dh.length+'">'+dh.map(function(c,i){return cardHTML(c,myTurn?(L.indexOf(c)>=0?' ok':' off'):'',i);}).join('')+'</div>';
@@ -946,7 +1227,7 @@ function headHTML(G){
   var over=G.phase==='over',mwn=over?mw(G):-1,tg=S.set.target;
   function sc(t){var v=G.score[t];return '<div class="hs'+(mwn===t?' win':'')+'"><span>'+teamN(t)+'</span><b>'+dz(v)+'</b><i class="pb"><u style="width:'+Math.min(100,v/tg*100)+'%"></u></i></div>';}
   var myD=G.phase==='dbl'&&dblTeam(G)===0&&!AUTO,lv=G.dbl||1;
-  var dbtn='<button class="hb pri dbb" type="button" data-act="raise"'+(myD?'':' disabled')+'>'+RN[Math.min(lv,4)]+(lv<4?' ×'+dz(lv+1):'')+(myD?'<span id="dblT">'+dz(Math.max(0,Math.ceil(((G.dblEnd||0)-Date.now())/1000)))+'</span>':'')+'</button>';
+  var dbtn='<button class="hb pri dbb" type="button" data-act="raise"'+(myD?'':' disabled')+'>'+RN[Math.min(lv,4)]+(lv<4?' ×'+dz(lv+1):'')+(myD&&!S.set.edu?'<span id="dblT">'+dz(Math.max(0,Math.ceil(((G.dblEnd||0)-Date.now())/1000)))+'</span>':'')+'</button>';
   var qd=G.phase==='play'||G.phase==='trickEnd';
   return '<div class="hdr">'+dbtn+'<button class="hb'+(armed('qayd')?' arm':'')+'" type="button" data-act="qayd"'+(qd?'':' disabled')+'>'+(armed('qayd')?'تأكيد؟':'قيد')+'</button>'+sc(0)+sc(1)+'<button class="hb'+(armed('start')?' arm':'')+'" type="button" data-act="start">'+(armed('start')?'اضغط للتأكيد':'مباراة جديدة')+'</button><button class="hb'+(armed('quit')?' arm':'')+'" type="button" data-act="quit"'+(over?' disabled':'')+'>'+(armed('quit')?'اضغط للتأكيد':'إنهاء المباراة')+'</button></div>';
 }
@@ -1054,6 +1335,7 @@ function setHTML(){
   h+='<span class="lbl">الدبل في اللعبة ضد الجهاز</span><div class="row">'+pillRow('data-dbl',[[1,'مفعّل'],[0,'متوقف']],s.dbl?1:0)+'</div>';
   h+='<span class="lbl">بدء الجولة التالية تلقائياً بعد</span><div class="row">'+pillRow('data-nd',[[3,dz(3)+' ثوانٍ'],[6,dz(6)+' ثوانٍ'],[10,dz(10)+' ثوانٍ'],[0,'يدوياً']],s.nd)+'</div>';
   h+='<span class="lbl">أخطاء الخصوم الآليين (قطع يمكنك قيده)</span><div class="row">'+pillRow('data-ae',[[1,'مفعّل'],[0,'متوقف']],s.aierr?1:0)+'</div>';
+  h+='<span class="lbl">المباراة التعليمية (شرح بعد كل حركة)</span><div class="row">'+pillRow('data-lrn="eo" data-k="edu" data-v',[[1,'مفعّل'],[0,'متوقف']],s.edu?1:0)+'</div>';
   h+='<span class="lbl">اللعب الموجّه (تلميحات وتقييم)</span><div class="row">'+pillRow('data-lrn="coach" data-v',[[1,'مفعّل'],[0,'متوقف']],s.coach?1:0)+'</div>';
   h+='<span class="lbl">التهريب (إشارات اللاعبين الآليين)</span><div class="row">'+pillRow('data-th',[[1,'مفعّل'],[0,'متوقف']],s.tahrib?1:0)+'</div>';
   h+='<span class="lbl">قبلك (أخذ الصن قبل المشتري)</span><div class="row">'+pillRow('data-qb',[[1,'مفعّل'],[0,'متوقف']],s.qablak?1:0)+'</div>';
@@ -1105,6 +1387,7 @@ document.addEventListener('click',function(e){
   if(el.closest('#tabs')&&d.t){S.tab=d.t;save();renderView();return;}
   if(el.id==='btnDig'){S.digits=S.digits==='ar'?'en':'ar';save();renderView();return;}
   if(!el.closest('#view'))return;
+  if(d.edu){eduNav(d);return;}
   if(d.lrn){lrn(d,el);return;}
   if(d.c!==undefined&&el.closest('.lhand')){lpick(+d.c);return;}
   /* اللعبة */
@@ -1196,6 +1479,10 @@ function load(){
     if(s.tahrib===false)S.set.tahrib=false;
     if(s.aierr===false)S.set.aierr=false;
     if(s.coach===true)S.set.coach=true;
+    if(s.edu===true)S.set.edu=true;
+    if(s.eduDet==='card')S.set.eduDet='card';
+    if(s.eduOpen===true)S.set.eduOpen=true;
+    if(s.eduFs===2)S.set.eduFs=2;
     if(o.learn&&typeof o.learn==='object'){var lo=o.learn,lt=lo.st||{};S.learn.done=(lo.done&&typeof lo.done==='object')?lo.done:{};['buy','drill','sig'].forEach(function(k){if(Array.isArray(lt[k])&&lt[k].length===2)S.learn.st[k]=[+lt[k][0]||0,+lt[k][1]||0];});if(['','les','buy','drill','sig','coach'].indexOf(lo.sec)>=0)S.learn.sec=lo.sec;}
     if([0,3,6,10].indexOf(s.nd)>=0)S.set.nd=s.nd;
     if(s.illegal==='block')S.set.illegal='block';
@@ -1220,7 +1507,7 @@ load();
 $('tabs').insertAdjacentHTML('afterend','');
 renderView();
 if(S.G&&S.G.phase==='redeal')startRound();else tick();
-window.__baloot={sigWants:sigWants,CNT:CNT,sigDiscard:sigDiscard,S:function(){return S;},newMatch:newMatch,legal:legal,scoreRound:scoreRound,projOf:projOf,aiPlay:aiPlay,aiBid:aiBid,playCard:playCard,resolveTrick:resolveTrick,bid:bid,startRound:startRound,aiDbl:aiDbl,raise:raise,declineRaise:declineRaise,nextRound:nextRound,bidSeat:bidSeat,setQuiet:function(q){QUIET=q;},setAuto:function(a){AUTO=a;}};
+window.__baloot={eduNav:eduNav,SNAP:SNAP,sigWants:sigWants,CNT:CNT,sigDiscard:sigDiscard,S:function(){return S;},newMatch:newMatch,legal:legal,scoreRound:scoreRound,projOf:projOf,aiPlay:aiPlay,aiBid:aiBid,playCard:playCard,resolveTrick:resolveTrick,bid:bid,startRound:startRound,aiDbl:aiDbl,raise:raise,declineRaise:declineRaise,nextRound:nextRound,bidSeat:bidSeat,setQuiet:function(q){QUIET=q;},setAuto:function(a){AUTO=a;}};
 })();
 </script>
 <script src="../app.js" defer></script>
